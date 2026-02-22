@@ -22,7 +22,10 @@ public class register extends javax.swing.JFrame {
         initComponents();
         
     }
-
+public boolean isEmailComplete(String email) {
+    // Kini ang mag-check kon ang email naay @ ug .com
+    return email.contains("@") && email.endsWith(".com") && email.indexOf("@") > 0;
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -141,37 +144,47 @@ public class register extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField2ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-   String name = jTextField1.getText().trim();
+String name = jTextField1.getText().trim();
     String email = jTextField2.getText().trim();
     String phone = jTextField3.getText().trim();
     String password = jTextField4.getText().trim();
 
-    // ✅ CORRECT DEFAULTS
-    String role = "Customer";     // Admin / Customer
-    String status = "Pending";    // Pending / Active / Inactive
-
+    // 1. Check for empty fields
     if (name.isEmpty() || email.isEmpty() || phone.isEmpty() || password.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Please fill in all fields");
+        JOptionPane.showMessageDialog(this, "All fields are required. Please fill them out.");
         return;
     }
+
+    // 2. Email Format Validation
+    if (!isEmailComplete(email)) {
+        JOptionPane.showMessageDialog(this, "Invalid Email Format!\nPlease ensure the email contains '@' and ends with '.com'");
+        jTextField2.requestFocus();
+        return;
+    }
+
+    // Default Account Settings
+    String role = "Customer";     
+    String status = "Pending";    
 
     String hashedPassword = config.hashPassword(password);
     config db = new config();
 
-    // Check if email already exists
+    // 3. Check for Duplicate Email
     String checkSql = "SELECT email FROM tbl_user WHERE email = ?";
     String existingEmail = db.getSingleValue(checkSql, email);
 
     if (existingEmail != null) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Email is already in use. Please use another email.");
+        JOptionPane.showMessageDialog(this, "This email is already registered. Please use a different one.");
         return;
     }
 
-    // Insert new user
+    // 4. Insert Data into Database
     String sql = "INSERT INTO tbl_user (name, email, phone, password, u_status, u_role) VALUES (?, ?, ?, ?, ?, ?)";
     db.addRecord(sql, name, email, phone, hashedPassword, status, role);
 
-    javax.swing.JOptionPane.showMessageDialog(this, "Registered Successfully! Please wait for approval.");
+    JOptionPane.showMessageDialog(this, "Registration Successful! Your account is now pending for approval.");
+    
+    // Redirect to Login
     new Login().setVisible(true);
     this.dispose();
 

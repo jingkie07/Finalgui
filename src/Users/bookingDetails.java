@@ -90,17 +90,10 @@ javax.swing.event.DocumentListener dl = new javax.swing.event.DocumentListener()
     txt_days.getDocument().addDocumentListener(dl);
 }
 private void calculateTotal() {
-    try {
-        String daysText = txt_days.getText().trim();
-        if (daysText.isEmpty()) {
-            lbl_total.setText("Total: PHP 0.00");
-            return;
-        }
-        
-        int days = Integer.parseInt(daysText);
+   try {
+        int days = Integer.parseInt(txt_days.getText());
         double total = days * dailyRate;
-        lbl_total.setText("Total: PHP " + String.format("%.2f", total));
-        
+        lbl_total.setText("Total: PHP " + String.format("%.2f", total)); // Added formatting
     } catch (NumberFormatException e) {
         lbl_total.setText("Total: PHP 0.00");
     }
@@ -197,7 +190,7 @@ private void calculateTotal() {
         jPanel3.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 300, 170, 40));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton1.setText("Confirm");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -207,7 +200,7 @@ private void calculateTotal() {
         jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 400, -1, -1));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
-        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton2.setText("Cancel");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -226,7 +219,7 @@ private void calculateTotal() {
 
         jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel4.setText("Image:");
-        jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 320, -1, -1));
+        jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 320, -1, -1));
 
         jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel5.setText("NO Days:");
@@ -268,7 +261,8 @@ private void calculateTotal() {
     }//GEN-LAST:event_txt_daysKeyReleased
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-try {
+
+    try {
         // 1. Validation
         if (txt_days.getText().trim().isEmpty() || txtdate.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please fill in all fields.");
@@ -280,28 +274,28 @@ try {
         int userId = sess.getId();
         String totalStr = lbl_total.getText().replace("Total: PHP ", "").trim();
 
-        // 3. SQL INSERT (Mas maayo ang String.format para limpyo)
+        // 3. SQL Operations (Saving to Database)
+        // Note: I-make sure ang date format sakto sa imong DB
         String sqlInsert = String.format(
             "INSERT INTO tbl_rentals (u_id, car_id, start_date, end_date, total_fee, r_status) " +
-            "VALUES (%d, %d, '%s', '2026-12-30', '%s', 'Pending')",
+            "VALUES (%d, %d, '2026-02-20', '%s', '%s', 'Pending')",
             userId, selectedCarId, txtdate.getText(), totalStr
         );
-        
         cfg.addData(sqlInsert);
 
-        // 4. Update Car Status
+        // Update car status to Rented
         String sqlUpdateCar = "UPDATE tbl_cars SET status = 'Rented' WHERE car_id = " + selectedCarId;
         cfg.updateData(sqlUpdateCar); 
 
-        JOptionPane.showMessageDialog(this, "Booking Successful!");
+        // 4. Success Message (No more receipt here!)
+        JOptionPane.showMessageDialog(this, "Booking Requested Successfully!\nGo to 'My Bookings' to view your receipt.");
         
+        // 5. Navigate back to User Dashboard or Car List
         new userbookacar().setVisible(true);
         this.dispose();
 
     } catch (Exception e) {
-        // Kon "Not Supported" gihapon ang mogawas, pasabot wala na-update ang Session.class file nimo
         JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
-        e.printStackTrace(); 
     }
 
     }//GEN-LAST:event_jButton1ActionPerformed

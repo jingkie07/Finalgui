@@ -51,6 +51,7 @@ config.config cfg = new config.config();
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         tbl_rented.setModel(new javax.swing.table.DefaultTableModel(
@@ -63,7 +64,7 @@ config.config cfg = new config.config();
         ));
         jScrollPane1.setViewportView(tbl_rented);
 
-        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 130, -1, 270));
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 130, 570, 270));
 
         jPanel2.setBackground(new java.awt.Color(255, 204, 153));
 
@@ -90,24 +91,24 @@ config.config cfg = new config.config();
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 920, 110));
 
         btn_return.setBackground(new java.awt.Color(255, 204, 153));
-        btn_return.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        btn_return.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         btn_return.setText("Return");
         btn_return.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btn_returnActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 410, -1, -1));
+        jPanel1.add(btn_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(147, 280, 80, 40));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton1.setText("Back");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 160, -1, -1));
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(143, 200, 80, 40));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 460));
 

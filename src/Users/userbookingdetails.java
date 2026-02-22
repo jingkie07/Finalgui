@@ -96,6 +96,7 @@ public void displayMyRentals() {
         jLabel2 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         car_Rental_Table = new javax.swing.JTable();
+        btn_view_receipt = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -112,7 +113,7 @@ public void displayMyRentals() {
 
         jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
         jLabel1.setText("USER BOOKING DETAILS");
-        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 30, -1, -1));
+        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 30, -1, -1));
 
         jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 3, 910, 110));
 
@@ -120,14 +121,14 @@ public void displayMyRentals() {
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton1.setText("Back");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 310, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(43, 200, 100, 40));
         jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 100, 240, 190));
 
         lbl_car.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -147,7 +148,17 @@ public void displayMyRentals() {
         ));
         jScrollPane1.setViewportView(car_Rental_Table);
 
-        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 30, 420, 260));
+        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 50, 610, 270));
+
+        btn_view_receipt.setBackground(new java.awt.Color(255, 204, 153));
+        btn_view_receipt.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btn_view_receipt.setText("View Reciept");
+        btn_view_receipt.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_view_receiptActionPerformed(evt);
+            }
+        });
+        jPanel3.add(btn_view_receipt, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 120, -1, 40));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 110, 910, 360));
 
@@ -167,6 +178,60 @@ public void displayMyRentals() {
       
         // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
+
+    private void btn_view_receiptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_view_receiptActionPerformed
+       int rowIndex = car_Rental_Table.getSelectedRow();
+
+    if (rowIndex < 0) {
+        JOptionPane.showMessageDialog(this, "Pick a booking in table!");
+    } else {
+        // 1. Kuhaon ang data gikan sa napilian nga row sa table
+        String id = car_Rental_Table.getValueAt(rowIndex, 0).toString();
+        String car = car_Rental_Table.getValueAt(rowIndex, 1).toString();
+        String total = car_Rental_Table.getValueAt(rowIndex, 4).toString();
+        String status = car_Rental_Table.getValueAt(rowIndex, 5).toString();
+
+        main.Session sess = main.Session.getInstance();
+        String customer = sess.getFname() + " " + sess.getLname();
+
+        // 2. I-format ang Receipt String
+        String receiptHeader = (status.equalsIgnoreCase("Approved")) 
+                               ? "       OFFICIAL RENTAL RECEIPT            \n" 
+                               : "      BOOKING SUMMARY (PENDING)           \n";
+
+        String receipt = 
+              "==========================================\n"
+            + receiptHeader
+            + "==========================================\n"
+            + " Receipt No : #RENT-" + id + "\n"
+            + " Customer   : " + customer + "\n"
+            + "------------------------------------------\n"
+            + " Car Model  : " + car + "\n"
+            + " Total Fee  : PHP " + total + "\n"
+            + "------------------------------------------\n"
+            + " STATUS     : " + status.toUpperCase() + "\n"
+            + "==========================================\n";
+
+        if (status.equalsIgnoreCase("Approved")) {
+            receipt += "   This is your proof of rental. Enjoy!   \n"
+                    + "       Thank you for choosing us!         \n";
+        } else {
+            receipt += "   Please wait for Admin to approve.      \n"
+                    + "   Show this to the counter for inquiry.  \n";
+        }
+        
+        receipt += "==========================================";
+
+        // 3. I-display sa JTextArea para nindot ang alignment (Monospaced font)
+        javax.swing.JTextArea txtArea = new javax.swing.JTextArea(receipt);
+        txtArea.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
+        txtArea.setEditable(false);
+        txtArea.setMargin(new java.awt.Insets(10, 10, 10, 10));
+
+        JOptionPane.showMessageDialog(this, new javax.swing.JScrollPane(txtArea), "Rental Receipt", JOptionPane.INFORMATION_MESSAGE);
+    }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btn_view_receiptActionPerformed
 
     /**
      * @param args the command line arguments
@@ -204,6 +269,7 @@ public void displayMyRentals() {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btn_view_receipt;
     private javax.swing.JTable car_Rental_Table;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;

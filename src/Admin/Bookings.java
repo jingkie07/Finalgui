@@ -66,6 +66,7 @@ public void displayRentals() {
             }
         });
 
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel2.setBackground(new java.awt.Color(255, 204, 153));
@@ -105,34 +106,34 @@ public void displayRentals() {
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 160, 570, 230));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton1.setText("Confirm");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 170, -1, -1));
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 190, 100, 40));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
-        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton2.setText("Cancel");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 240, 100, -1));
+        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 260, 100, 40));
 
         jButton3.setBackground(new java.awt.Color(255, 204, 153));
-        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton3.setText("Back");
         jButton3.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 410, 100, -1));
+        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 330, 100, 40));
 
         jTextField1.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
@@ -166,19 +167,56 @@ public void displayRentals() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-   int rowIndex = tbl_rentals_admin.getSelectedRow();
+  int rowIndex = tbl_rentals_admin.getSelectedRow();
 
     if (rowIndex < 0) {
         JOptionPane.showMessageDialog(this, "Please select a booking first!");
     } else {
+        // 1. Get Data from the Table Row
         String id = tbl_rentals_admin.getValueAt(rowIndex, 0).toString();
+        String customer = tbl_rentals_admin.getValueAt(rowIndex, 1).toString();
+        String car = tbl_rentals_admin.getValueAt(rowIndex, 2).toString();
+        String total = tbl_rentals_admin.getValueAt(rowIndex, 5).toString();
         
         config cfg = new config();
+        
+        // 2. Update Database to 'Approved'
         String sql = "UPDATE tbl_rentals SET r_status = 'Approved' WHERE r_id = '" + id + "'";
         cfg.executeSQL(sql);
         
-        JOptionPane.showMessageDialog(this, "Booking Approved!");
-        displayRentals(); // This refreshes the table so you stay here
+        // 3. GENERATE THE "EHEHEH" RECEIPT
+        String dateNow = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date());
+        
+        String receipt = 
+              "==========================================\n"
+            + "       OFFICIAL RENTAL RECEIPT            \n"
+            + "==========================================\n"
+            + " Receipt No  : #RENT-" + id + "\n"
+            + " Date Issued : " + dateNow + "\n"
+            + " Customer    : " + customer + "\n"
+            + "------------------------------------------\n"
+            + " Car Model   : " + car + "\n"
+            + " Total Fee   : PHP " + total + "\n"
+            + "------------------------------------------\n"
+            + " STATUS      : OFFICIALLY APPROVED        \n"
+            + "==========================================\n"
+            + "   Drive safe! Proof of rent verified.    \n"
+            + "       Thank you for choosing us!         \n"
+            + "==========================================";
+
+        // 4. Create the Popup with Monospaced font for alignment
+        javax.swing.JTextArea receiptArea = new javax.swing.JTextArea(receipt);
+        receiptArea.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
+        receiptArea.setEditable(false);
+        receiptArea.setBackground(new java.awt.Color(255, 255, 255)); // White paper look
+        
+        // Wrap it in a scroll pane just in case
+        javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(receiptArea);
+        
+        JOptionPane.showMessageDialog(this, scroll, "Booking Approved & Receipt Issued", JOptionPane.INFORMATION_MESSAGE);
+        
+        // 5. Refresh Table
+        displayRentals(); 
     }
 
 
@@ -187,19 +225,29 @@ public void displayRentals() {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
   int rowIndex = tbl_rentals_admin.getSelectedRow();
+    
     if (rowIndex < 0) {
         JOptionPane.showMessageDialog(this, "Please select a booking first!");
     } else {
         int response = JOptionPane.showConfirmDialog(this, "Cancel this booking?", "Confirm", JOptionPane.YES_NO_OPTION);
+        
         if (response == JOptionPane.YES_OPTION) {
             String id = tbl_rentals_admin.getValueAt(rowIndex, 0).toString();
             config cfg = new config();
+            
+            // 1. I-set ang Rental Status ngadto sa 'Cancelled'
             cfg.executeSQL("UPDATE tbl_rentals SET r_status = 'Cancelled' WHERE r_id = '" + id + "'");
-            JOptionPane.showMessageDialog(this, "Cancelled!");
-            displayRentals(); // Refresh table, stay here
+            
+            // 2. KINI ANG IMPORTANTE: I-set ang sakyanan balik sa 'Available'
+            // Gigamitan ni og Subquery para makit-an kon unsa nga car_id ang gi-cancel
+            String sqlUpdateCar = "UPDATE tbl_cars SET status = 'Available' WHERE car_id = "
+                                + "(SELECT car_id FROM tbl_rentals WHERE r_id = '" + id + "')";
+            cfg.executeSQL(sqlUpdateCar);
+            
+            JOptionPane.showMessageDialog(this, "Booking Cancelled and Car is now Available again!");
+            displayRentals(); 
         }
     }
-
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 

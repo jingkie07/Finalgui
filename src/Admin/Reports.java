@@ -6,17 +6,33 @@
 
 package Admin;
 
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author Jingkie
  */
 public class Reports extends javax.swing.JFrame {
-
+config.config cfg = new config.config();
     /** Creates new form Reports */
     public Reports() {
         initComponents();
+        displayReports();   
     }
-
+public void displayReports() {
+        try {
+            // I-load ang tanang Approved Transactions sa JTable
+            String sqlTable = "SELECT r.r_id AS 'ID', u.name AS 'Customer', c.car_name AS 'Car', "
+                            + "r.total_fee AS 'Income', r.start_date AS 'Date' "
+                            + "FROM tbl_rentals r "
+                            + "JOIN tbl_user u ON r.u_id = u.u_id "
+                            + "JOIN tbl_cars c ON r.car_id = c.car_id "
+                            + "WHERE r.r_status = 'Approved'";
+            cfg.displayData(sqlTable, tbl_reports); 
+        } catch (Exception e) {
+            System.out.println("Error loading reports: " + e.getMessage());
+        }
+    }
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -29,6 +45,13 @@ public class Reports extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tbl_reports = new javax.swing.JTable();
+        jButton1 = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
+        txt_search = new javax.swing.JTextField();
+        jButton3 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -45,25 +68,73 @@ public class Reports extends javax.swing.JFrame {
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 360, Short.MAX_VALUE)
+            .addGap(0, 370, Short.MAX_VALUE)
         );
 
-        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 120, 360));
+        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 120, 370));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 204));
+        jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 910, Short.MAX_VALUE)
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
+        jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
+        jLabel1.setText("SALES AND REVENUE REPORT");
+        jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 20, 590, 70));
 
-        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, -1));
+        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 100));
+
+        tbl_reports.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+
+            }
+        ));
+        jScrollPane1.setViewportView(tbl_reports);
+
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 170, -1, 270));
+
+        jButton1.setBackground(new java.awt.Color(255, 204, 153));
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton1.setText("Print");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 230, 70, 40));
+
+        jButton2.setBackground(new java.awt.Color(255, 204, 153));
+        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton2.setText("Back");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 320, 70, 40));
+
+        txt_search.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txt_searchActionPerformed(evt);
+            }
+        });
+        txt_search.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txt_searchKeyReleased(evt);
+            }
+        });
+        jPanel1.add(txt_search, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 130, 150, 30));
+
+        jButton3.setBackground(new java.awt.Color(255, 204, 153));
+        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton3.setText("Search");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 130, -1, -1));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -79,6 +150,87 @@ public class Reports extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+     try {
+            String reportDate = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date());
+            String fileName = "Rental_Report_" + new java.text.SimpleDateFormat("yyyyMMdd").format(new java.util.Date()) + ".txt";
+            java.io.FileWriter fw = new java.io.FileWriter(fileName);
+            
+            fw.write("==========================================================\n");
+            fw.write("               CAR RENTAL SYSTEM TRANSACTION REPORT        \n");
+            fw.write("               Date Generated: " + reportDate + "         \n");
+            fw.write("==========================================================\n\n");
+            
+            fw.write(String.format("%-10s %-20s %-15s %-10s\n", "ID", "Customer", "Car", "Income"));
+            fw.write("----------------------------------------------------------\n");
+
+            int rowCount = tbl_reports.getRowCount();
+            double totalForPrint = 0; // Naghimo ta og variable para sa kwarta sa print lang
+            for (int i = 0; i < rowCount; i++) {
+                String id = tbl_reports.getValueAt(i, 0).toString();
+                String customer = tbl_reports.getValueAt(i, 1).toString();
+                String car = tbl_reports.getValueAt(i, 2).toString();
+                String income = tbl_reports.getValueAt(i, 3).toString();
+                
+                totalForPrint += Double.parseDouble(income); // I-sum ang income para sa file
+                fw.write(String.format("%-10s %-20s %-15s %-10s\n", id, customer, car, income));
+            }
+
+            fw.write("----------------------------------------------------------\n");
+            fw.write("TOTAL COLLECTED: PHP " + String.format("%.2f", totalForPrint) + "\n");
+            fw.write("==========================================================\n");
+            
+            fw.close();
+            JOptionPane.showMessageDialog(this, "Report saved and opened: " + fileName);
+            java.awt.Desktop.getDesktop().open(new java.io.File(fileName));
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Export Error: " + e.getMessage());
+        }
+                                          
+
+// TODO add your handling code here:
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        new Admindashboard().setVisible(true);
+    this.dispose();// TODO add your handling code here:
+// TODO add your handling code here:
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+      String searchTxt = txt_search.getText().trim();
+        
+        if (searchTxt.isEmpty()) {
+            displayReports(); 
+        } else {
+            try {
+                String sql = "SELECT r.r_id AS 'ID', u.u_fname AS 'Customer', c.car_name AS 'Car', "
+                           + "r.total_fee AS 'Income', r.start_date AS 'Date' "
+                           + "FROM tbl_rentals r "
+                           + "JOIN tbl_users u ON r.u_id = u.u_id "
+                           + "JOIN tbl_cars c ON r.car_id = c.car_id "
+                           + "WHERE r.r_status = 'Approved' AND "
+                           + "(u.u_fname LIKE '%" + searchTxt + "%' OR c.car_name LIKE '%" + searchTxt + "%')";
+                
+                cfg.displayData(sql, tbl_reports);
+            } catch (Exception e) {
+                System.out.println("Search Error: " + e.getMessage());
+            }
+        }
+// TODO add your handling code here:
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void txt_searchKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txt_searchKeyReleased
+      jButton3ActionPerformed(null);
+    }//GEN-LAST:event_txt_searchKeyReleased
+
+    private void txt_searchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_searchActionPerformed
+       // Tawgon lang ang action sa jButton3
+    jButton3ActionPerformed(null);
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txt_searchActionPerformed
 
     /**
      * @param args the command line arguments
@@ -116,9 +268,16 @@ public class Reports extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tbl_reports;
+    private javax.swing.JTextField txt_search;
     // End of variables declaration//GEN-END:variables
 
 }

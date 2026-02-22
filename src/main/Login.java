@@ -26,7 +26,9 @@ public class Login extends javax.swing.JFrame {
     public Login() {
         initComponents();
     }
-
+public boolean isEmailComplete(String email) {
+    return email.contains("@") && email.endsWith(".com") && email.indexOf("@") > 0;
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -141,33 +143,39 @@ public class Login extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-  String email = jTextField1.getText().trim();
+ String email = jTextField1.getText().trim();
     String password = jTextField2.getText().trim();
 
+    // 1. Basic Empty Check
     if (email.isEmpty() || password.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Please fill in all fields");
+        JOptionPane.showMessageDialog(this, "Please fill in all fields");
         return;
     }
 
-    // 1. Hash password
+    // 2. Email Format Check (@ and .com)
+    if (!isEmailComplete(email)) {
+        JOptionPane.showMessageDialog(this, "Invalid Email Format!\nExample: user@gmail.com");
+        jTextField1.requestFocus();
+        return; // Dili na mopadayon sa DB query kon mali ang email
+    }
+
+    // 3. Hash password and DB Query
     String hashedPass = config.hashPassword(password);
     config db = new config();
 
-    // 2. GI-UPDATE NGA SQL: Gidugangan nato og 'u_id' (Importante para sa Session)
     String sql = "SELECT u_id, name, email, u_status, u_role FROM tbl_user WHERE email = ? AND password = ?";
     ResultSet rs = db.getData(sql, email, hashedPass);
 
     try {
         if (rs.next()) {
-            // 3. I-SET ANG SESSION DATA
+            // I-SET ANG SESSION DATA
             Session sess = Session.getInstance();
-            sess.setId(rs.getInt("u_id")); // KANI ANG PINAKA-IMPORTANTE!
+            sess.setId(rs.getInt("u_id")); 
             sess.setName(rs.getString("name"));
             sess.setEmail(rs.getString("email"));
             sess.setU_status(rs.getString("u_status"));
             sess.setU_role(rs.getString("u_role"));
             
-            // 4. CHECK SA STATUS O ROLE PARA SA REDIRECTION
             String role = rs.getString("u_role");
             
             if (role.equalsIgnoreCase("Admin")) {

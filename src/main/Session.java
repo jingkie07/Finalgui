@@ -33,7 +33,6 @@ public class Session {
 
     public void setProfileImage(String profileImagePath) { this.profileImagePath = profileImagePath; }
 
-    // Gidugang nato ni para dili na mo-error imong editprofile window
     public void setFname(String newName) {
         this.name = newName; 
     }
@@ -50,6 +49,17 @@ public class Session {
     public String getU_role() { return u_role; }
 
     public String getProfileImage() { return profileImagePath; }
+
+    /** * ADDED METHODS TO FIX RECEIPT ERROR
+     * These allow you to call getFname() and getLname() 
+     */
+    public String getFname() {
+        return name; // Returns the name stored in the session
+    }
+
+    public String getLname() {
+        return ""; // Returns an empty string since there is no separate last name variable
+    }
 
     // LOGOUT
     public void clear() {

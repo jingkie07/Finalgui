@@ -27,12 +27,15 @@ public editcustomer(int id, String name, String email, String phone,
     initComponents();
     this.userId = id;
 
-    jTextField1.setText(name);     // Name
-    jTextField2.setText(email);    // Email
-    jTextField3.setText(phone);    // Phone
-    jTextField4.setText(password);// Password
-    jTextField5.setText(status);   // Status
-    jTextField6.setText(role);     // Role
+    jTextField1.setText(name);
+    jTextField2.setText(email);
+    jTextField3.setText(phone);
+    jTextField4.setText(password);
+    
+    // Updated for ComboBoxes
+    comboStatus.setSelectedItem(status);
+    comboRole.setSelectedItem(role);
+
 }
 
     /**
@@ -58,9 +61,9 @@ public editcustomer(int id, String name, String email, String phone,
         jTextField2 = new javax.swing.JTextField();
         jTextField3 = new javax.swing.JTextField();
         jTextField4 = new javax.swing.JTextField();
-        jTextField5 = new javax.swing.JTextField();
-        jTextField6 = new javax.swing.JTextField();
         jButton1 = new javax.swing.JButton();
+        comboStatus = new javax.swing.JComboBox<>();
+        comboRole = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -120,12 +123,6 @@ public editcustomer(int id, String name, String email, String phone,
         jTextField4.setBackground(new java.awt.Color(255, 204, 153));
         jPanel3.add(jTextField4, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 60, 160, 30));
 
-        jTextField5.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(jTextField5, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 170, 160, 30));
-
-        jTextField6.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(jTextField6, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 272, 160, 30));
-
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jButton1.setText("UPDATE");
@@ -135,6 +132,12 @@ public editcustomer(int id, String name, String email, String phone,
             }
         });
         jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 300, -1, -1));
+
+        comboStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Available", "Pending" }));
+        jPanel3.add(comboStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 170, 170, 30));
+
+        comboRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin", "User" }));
+        jPanel3.add(comboRole, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 270, 170, 30));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 
@@ -146,18 +149,29 @@ public editcustomer(int id, String name, String email, String phone,
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
       
-    String name = jTextField1.getText();
+   String name = jTextField1.getText();
     String email = jTextField2.getText();
     String phone = jTextField3.getText();
     String password = jTextField4.getText();
-    String status = jTextField5.getText();
-    String role = jTextField6.getText();
+    
+    // Get values from ComboBoxes
+    String status = comboStatus.getSelectedItem().toString();
+    String role = comboRole.getSelectedItem().toString();
 
+    // 1. Email Validation (Checking for duplicates excluding this user)
+    String checkSql = "SELECT email FROM tbl_user WHERE email = ? AND u_id != ?";
+    String duplicateEmail = cfg.getSingleValue(checkSql, email, userId);
+
+    if (duplicateEmail != null) {
+        JOptionPane.showMessageDialog(this, "This email is already taken by another account.");
+        return;
+    }
+
+    // 2. Database Update
     String sql = "UPDATE tbl_user SET name=?, email=?, phone=?, password=?, u_status=?, u_role=? WHERE u_id=?";
-
     cfg.executeSQL(sql, name, email, phone, password, status, role, userId);
 
-    JOptionPane.showMessageDialog(this, "User updated successfully!");
+    JOptionPane.showMessageDialog(this, "Customer updated successfully!");
 
     new usermanagement().setVisible(true);
     this.dispose();
@@ -205,6 +219,8 @@ public editcustomer(int id, String name, String email, String phone,
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> comboRole;
+    private javax.swing.JComboBox<String> comboStatus;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -220,7 +236,5 @@ public editcustomer(int id, String name, String email, String phone,
     private javax.swing.JTextField jTextField2;
     private javax.swing.JTextField jTextField3;
     private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
     // End of variables declaration//GEN-END:variables
 }

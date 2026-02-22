@@ -30,19 +30,29 @@ public class editcar extends javax.swing.JFrame {
     public editcar() {
         initComponents();
     }
-public void setCarData(String id, String name, String price, String status, String path) {
-    this.carID = id; // Store the ID here!
-    jTextField2.setText(name);
+// Make sure it has 6 parameters now
+public void setCarData(String id, String name, String category, String price, String status, String path) {
+    this.carID = id; 
+    txtCarName.setText(name);
+    jComboBox1.setSelectedItem(category); 
+    
     jTextField3.setText(price);
-    jTextField4.setText(status);
+    
+    // Updated to use the new Combo Box
+    comboStatus.setSelectedItem(status); 
+    
     txtImagePath.setText(path);
     
-    // Display the image
     if (path != null && !path.isEmpty()) {
-        ImageIcon icon = new ImageIcon(path);
-        Image img = icon.getImage().getScaledInstance(lblImage.getWidth(), lblImage.getHeight(), Image.SCALE_SMOOTH);
-        lblImage.setIcon(new ImageIcon(img));
+        try {
+            ImageIcon icon = new ImageIcon(path);
+            Image img = icon.getImage().getScaledInstance(lblImage.getWidth(), lblImage.getHeight(), Image.SCALE_SMOOTH);
+            lblImage.setIcon(new ImageIcon(img));
+        } catch (Exception e) {
+            lblImage.setIcon(null);
+        }
     }
+
 }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -58,16 +68,18 @@ public void setCarData(String id, String name, String price, String status, Stri
         jLabel1 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        txtCarName = new javax.swing.JTextField();
         jTextField3 = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
         lblImage = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         txtImagePath = new javax.swing.JTextField();
         jButton2 = new javax.swing.JButton();
+        jComboBox1 = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        comboStatus = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -94,8 +106,8 @@ public void setCarData(String id, String name, String price, String status, Stri
         jLabel3.setText("Name:");
         jPanel3.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 70, -1, 30));
 
-        jTextField2.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 70, 190, 30));
+        txtCarName.setBackground(new java.awt.Color(255, 204, 153));
+        jPanel3.add(txtCarName, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 70, 190, 30));
 
         jTextField3.setBackground(new java.awt.Color(255, 204, 153));
         jTextField3.addActionListener(new java.awt.event.ActionListener() {
@@ -103,7 +115,7 @@ public void setCarData(String id, String name, String price, String status, Stri
                 jTextField3ActionPerformed(evt);
             }
         });
-        jPanel3.add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 160, 190, 30));
+        jPanel3.add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 160, 190, 30));
 
         jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel4.setText("Price:");
@@ -112,9 +124,6 @@ public void setCarData(String id, String name, String price, String status, Stri
         jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel5.setText("Status:");
         jPanel3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 60, -1, 40));
-
-        jTextField4.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(jTextField4, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 62, 170, 30));
         jPanel3.add(lblImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 150, 170, 130));
 
         jLabel7.setFont(new java.awt.Font("Trebuchet MS", 1, 18)); // NOI18N
@@ -143,6 +152,16 @@ public void setCarData(String id, String name, String price, String status, Stri
             }
         });
         jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 280, -1, -1));
+
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sedan", "SUV", "Van", "Economy", " " }));
+        jPanel3.add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 250, 190, 30));
+
+        jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel2.setText("Category:");
+        jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 250, -1, -1));
+
+        comboStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Available", "Rented" }));
+        jPanel3.add(comboStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 60, 180, 40));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 110, 910, 350));
 
@@ -183,11 +202,13 @@ public void setCarData(String id, String name, String price, String status, Stri
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-      // Change 'id' to use our hidden variable
     String id = this.carID; 
-    String name = jTextField2.getText();
+    String name = txtCarName.getText();
     String price = jTextField3.getText();
-    String status = jTextField4.getText();
+    
+    // Get status from the Combo Box instead of a Text Field
+    String status = comboStatus.getSelectedItem().toString(); 
+    
     String path = txtImagePath.getText();
 
     if (id == null || id.isEmpty()) {
@@ -204,7 +225,7 @@ public void setCarData(String id, String name, String price, String status, Stri
         pstmt.setString(2, price);
         pstmt.setString(3, status);
         pstmt.setString(4, path);
-        pstmt.setString(5, id); // Now this works!
+        pstmt.setString(5, id); 
         
         int rows = pstmt.executeUpdate();
         if (rows > 0) {
@@ -216,7 +237,6 @@ public void setCarData(String id, String name, String price, String status, Stri
     } catch (SQLException ex) {
         JOptionPane.showMessageDialog(this, "SQL Error: " + ex.getMessage());
     }
-
 // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 
@@ -261,9 +281,12 @@ public void setCarData(String id, String name, String price, String status, Stri
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> comboStatus;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
@@ -271,10 +294,9 @@ public void setCarData(String id, String name, String price, String status, Stri
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JTextField jTextField2;
     private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
     private javax.swing.JLabel lblImage;
+    private javax.swing.JTextField txtCarName;
     private javax.swing.JTextField txtImagePath;
     // End of variables declaration//GEN-END:variables
 }

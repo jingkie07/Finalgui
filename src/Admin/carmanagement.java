@@ -21,25 +21,26 @@ public class carmanagement extends javax.swing.JFrame {
         updateTable(); // This loads the data when the window opens!
     }
     public void searchTable(String query) {
-    String[] columnNames = {"ID", "Car Name", "Price", "Status"};
+    String[] columnNames = {"ID", "Car Name", "Category", "Price", "Status"};
     javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(columnNames, 0);
     
-    // SQL query nga naggamit og LIKE para sa search
-    String sql = "SELECT car_id, car_name, price_perday, status FROM tbl_cars WHERE car_name LIKE ?";
+    // Updated SQL
+    String sql = "SELECT car_id, car_name, `car type`, price_perday, status FROM tbl_cars WHERE car_name LIKE ?";
 
     try (java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:sqlite:users.db");
          java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-        pstmt.setString(1, "%" + query + "%"); // Ang % mao ang "wildcard" sa SQL
+        pstmt.setString(1, "%" + query + "%");
         java.sql.ResultSet rs = pstmt.executeQuery();
 
         while (rs.next()) {
             int id = rs.getInt("car_id");
             String name = rs.getString("car_name");
+            String type = rs.getString("car type");
             int price = rs.getInt("price_perday");
             String status = rs.getString("status");
 
-            model.addRow(new Object[]{id, name, price, status});
+            model.addRow(new Object[]{id, name, type, price, status});
         }
         
         tblCars.setModel(model);
@@ -49,11 +50,12 @@ public class carmanagement extends javax.swing.JFrame {
     }
 }
 public void updateTable() {
-    // Column names for your table
-    String[] columnNames = {"ID", "Car Name", "Price", "Status"};
+    // 1. Added "Category" to the headers
+    String[] columnNames = {"ID", "Car Name", "Category", "Price", "Status"};
     javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(columnNames, 0);
     
-    String sql = "SELECT car_id, car_name, price_perday, status FROM tbl_cars";
+    // 2. Updated SQL to include `car type`
+    String sql = "SELECT car_id, car_name, `car type`, price_perday, status FROM tbl_cars";
 
     try (java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:sqlite:users.db");
          java.sql.Statement stmt = conn.createStatement();
@@ -62,14 +64,14 @@ public void updateTable() {
         while (rs.next()) {
             int id = rs.getInt("car_id");
             String name = rs.getString("car_name");
+            String type = rs.getString("car type"); // New variable
             int price = rs.getInt("price_perday");
             String status = rs.getString("status");
 
-            // Add the row to the model
-            model.addRow(new Object[]{id, name, price, status});
+            // 3. Added type to the row array
+            model.addRow(new Object[]{id, name, type, price, status});
         }
         
-        // Set the model to your JTable
         tblCars.setModel(model);
 
     } catch (java.sql.SQLException e) {
@@ -100,7 +102,6 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
@@ -108,6 +109,7 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
         jButton4 = new javax.swing.JButton();
         jTextField1 = new javax.swing.JTextField();
         jButton5 = new javax.swing.JButton();
+        jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -116,6 +118,7 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
             }
         });
 
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel2.setBackground(new java.awt.Color(255, 204, 153));
@@ -138,39 +141,29 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
 
         jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
         jLabel1.setText("CAR MANAGEMENT");
-        jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 20, 430, -1));
+        jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 20, 430, -1));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 90));
 
-        jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jButton1.setText("Add");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 150, 90, -1));
-
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
-        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton2.setText("Update");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 230, -1, -1));
+        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 220, 90, 40));
 
         jButton3.setBackground(new java.awt.Color(255, 204, 153));
-        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton3.setText("Delete");
         jButton3.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 310, 90, -1));
+        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 300, 90, 40));
 
         tblCars.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -185,14 +178,14 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
         jPanel1.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 140, -1, 300));
 
         jButton4.setBackground(new java.awt.Color(255, 204, 153));
-        jButton4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jButton4.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton4.setText("Back");
         jButton4.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton4ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 380, 90, -1));
+        jPanel1.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 380, 90, 40));
 
         jTextField1.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
@@ -210,6 +203,16 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
             }
         });
         jPanel1.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 100, -1, -1));
+
+        jButton1.setBackground(new java.awt.Color(255, 204, 153));
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton1.setText("Add");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 150, 90, 40));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -233,30 +236,25 @@ private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        int row = tblCars.getSelectedRow(); // tblCars is your JTable name
+       int row = tblCars.getSelectedRow();
 
     if (row == -1) {
         JOptionPane.showMessageDialog(this, "Please select a car from the table first!");
     } else {
-        // 1. Get the data from the selected row
-        // Column 0 is usually the ID
         String id = tblCars.getValueAt(row, 0).toString(); 
         String name = tblCars.getValueAt(row, 1).toString();
-        String price = tblCars.getValueAt(row, 2).toString();
-        String status = tblCars.getValueAt(row, 3).toString();
+        String category = tblCars.getValueAt(row, 2).toString(); // New index
+        String price = tblCars.getValueAt(row, 3).toString();    // Shifted index
+        String status = tblCars.getValueAt(row, 4).toString();   // Shifted index
         
-        // If your table has the image path, get it. Otherwise, use empty string.
-        String path = (tblCars.getColumnCount() > 4) ? tblCars.getValueAt(row, 4).toString() : "";
+        // Use a default path or fetch from DB if needed
+        String path = ""; 
 
-        // 2. Create the editcar window
         editcar ec = new editcar();
+        // Adjust your editcar class to accept the category as well
+        ec.setCarData(id, name, category, price, status, path);
         
-        // 3. Send the data to the editcar window (this fills your text fields)
-        ec.setCarData(id, name, price, status, path);
-        
-        // 4. Show the edit window and close this one
         ec.setVisible(true);
-        ec.setLocationRelativeTo(null);
         this.dispose();
     }
 // TODO add your handling code here:

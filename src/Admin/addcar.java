@@ -41,6 +41,8 @@ public class addcar extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         lbl_image = new javax.swing.JLabel();
         txtPathStore = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        carCategory = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -57,7 +59,7 @@ public class addcar extends javax.swing.JFrame {
 
         jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
         jLabel4.setText("ADD CAR");
-        jPanel2.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 30, -1, -1));
+        jPanel2.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 30, -1, -1));
 
         jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 920, 100));
 
@@ -65,18 +67,18 @@ public class addcar extends javax.swing.JFrame {
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         txtCarName.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(txtCarName, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 80, 220, 40));
+        jPanel3.add(txtCarName, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 60, 220, 40));
 
         txtPrice.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(txtPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 180, 220, 40));
+        jPanel3.add(txtPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 160, 220, 40));
 
         jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel1.setText("Name:");
-        jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 90, -1, -1));
+        jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 70, -1, -1));
 
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel2.setText("Price:");
-        jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 180, -1, 40));
+        jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 170, -1, 40));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -86,11 +88,11 @@ public class addcar extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 250, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(800, 70, -1, -1));
 
         jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel3.setText("Image:");
-        jPanel3.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 80, -1, -1));
+        jPanel3.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 50, -1, -1));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -100,9 +102,16 @@ public class addcar extends javax.swing.JFrame {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 290, -1, -1));
-        jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 60, 160, 150));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 290, -1, -1));
+        jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 30, 180, 220));
         jPanel3.add(txtPathStore, new org.netbeans.lib.awtextra.AbsoluteConstraints(830, 170, -1, -1));
+
+        jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel5.setText("Category:");
+        jPanel3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 270, -1, -1));
+
+        carCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sedan", "SUV", "Van", "Economy" }));
+        jPanel3.add(carCategory, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 260, 220, 40));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 
@@ -145,33 +154,37 @@ public class addcar extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-    String name = txtCarName.getText();
+   String name = txtCarName.getText();
     String price = txtPrice.getText();
     String imagePath = txtPathStore.getText();
+    // Grab the value from your ComboBox
+    String type = carCategory.getSelectedItem().toString(); 
 
     if (name.isEmpty() || price.isEmpty() || imagePath.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Palihog fill-up sa tanan ug pag-browse og image!");
+        javax.swing.JOptionPane.showMessageDialog(this, "Palihog fill-up sa tanan!");
         return;
     }
 
-    // Gamita ang imong existing config class
     config.config cfg = new config.config();
-    String sql = "INSERT INTO tbl_cars (car_name, price_perday, status, image_path) VALUES (?, ?, 'Available', ?)";
+    
+    // Updated SQL to match your screenshot: car_id, car_name, car type, price_perday, status, image_path
+    // Note: I used `car type` to handle the space shown in your DB tool.
+    String sql = "INSERT INTO tbl_cars (car_name, `car type`, price_perday, status, image_path) VALUES (?, ?, ?, 'Available', ?)";
 
     try {
-        java.sql.Connection conn = cfg.getSharedConnection(); // Shared connection para dili mo-lock
+        java.sql.Connection conn = cfg.getSharedConnection();
         java.sql.PreparedStatement pstmt = conn.prepareStatement(sql);
         
         pstmt.setString(1, name);
-        pstmt.setString(2, price);
-        pstmt.setString(3, imagePath);
+        pstmt.setString(2, type); // This goes into the 'car type' column
+        pstmt.setString(3, price);
+        pstmt.setString(4, imagePath);
         
         pstmt.executeUpdate();
-        pstmt.close(); // I-close ang statement dayon
+        pstmt.close();
 
         javax.swing.JOptionPane.showMessageDialog(this, "Car Added Successfully!");
 
-        // Refresh ang management window
         new Admin.carmanagement().setVisible(true);
         this.dispose();
 
@@ -225,12 +238,14 @@ public class addcar extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> carCategory;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

@@ -44,9 +44,9 @@ config cfg = new config();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         txtPassword = new javax.swing.JTextField();
-        txtStatus = new javax.swing.JTextField();
-        txtRole = new javax.swing.JTextField();
         jToggleButton1 = new javax.swing.JToggleButton();
+        cbStatus = new javax.swing.JComboBox<>();
+        cbRole = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -111,17 +111,6 @@ config cfg = new config();
         txtPassword.setBackground(new java.awt.Color(255, 204, 153));
         jPanel3.add(txtPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 50, 170, 30));
 
-        txtStatus.setBackground(new java.awt.Color(255, 204, 153));
-        txtStatus.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtStatusActionPerformed(evt);
-            }
-        });
-        jPanel3.add(txtStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 160, 170, 30));
-
-        txtRole.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(txtRole, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 260, 170, 30));
-
         jToggleButton1.setBackground(new java.awt.Color(255, 204, 153));
         jToggleButton1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jToggleButton1.setText("Add");
@@ -131,6 +120,18 @@ config cfg = new config();
             }
         });
         jPanel3.add(jToggleButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 290, -1, -1));
+
+        cbStatus.setBackground(new java.awt.Color(255, 204, 153));
+        cbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Approve", "Pending" }));
+        cbStatus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cbStatusActionPerformed(evt);
+            }
+        });
+        jPanel3.add(cbStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 160, 170, 30));
+
+        cbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin ", "Customer" }));
+        jPanel3.add(cbRole, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 260, 180, 30));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 
@@ -144,52 +145,49 @@ config cfg = new config();
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNameActionPerformed
 
-    private void txtStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStatusActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtStatusActionPerformed
-
     private void jToggleButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButton1ActionPerformed
-    String name = txtName.getText().trim();
+  String name = txtName.getText().trim();
     String email = txtEmail.getText().trim();
     String phone = txtPhone.getText().trim();
-    String password =txtPassword.getText().trim();
-    String status = txtStatus.getText().trim();
-    String role = txtRole.getText().trim();
+    String password = txtPassword.getText().trim();
+    
+    // Get status and role from ComboBox
+    String status = cbStatus.getSelectedItem().toString();
+    
+    // IMPORTANT: Trim the role to remove the hidden space in "Admin "
+    String role = cbRole.getSelectedItem().toString().trim(); 
 
-    // 🔒 Validation
-    if (name.isEmpty() || email.isEmpty() || phone.isEmpty() ||
-        password.isEmpty() || status.isEmpty() || role.isEmpty()) {
-
-        JOptionPane.showMessageDialog(this, "Please fill in all fields.");
+    // 1. Validation
+    if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Please fill in all required fields!");
         return;
     }
 
-    // 💾 SQL Insert
-    String sql = "INSERT INTO tbl_user (name, email, phone, password, u_status, u_role) "
-               + "VALUES (?, ?, ?, ?, ?, ?)";
+    // 2. Check for Duplicate Email
+    String checkEmail = "SELECT email FROM tbl_user WHERE email = ?";
+    if (cfg.getSingleValue(checkEmail, email) != null) {
+        JOptionPane.showMessageDialog(this, "This email is already in use!");
+        return;
+    }
 
-    cfg.executeSQL(sql, name, email, phone, password, status, role);
+    // 3. Insert Data with HASHED password
+    try {
+        String sql = "INSERT INTO tbl_user (name, email, phone, password, u_status, u_role) VALUES (?, ?, ?, ?, ?, ?)";
 
- int result = JOptionPane.showConfirmDialog(
-        this,
-        "Customer added successfully!",
-        "Success",
-        JOptionPane.OK_OPTION
-);
+        // CRITICAL: We MUST hash the password here so it matches the Login logic
+        String passToSave = config.hashPassword(password);
 
-if (result == JOptionPane.OK_OPTION) {
-    new usermanagement().setVisible(true);
-    this.dispose();
-}
+        cfg.executeSQL(sql, name, email, phone, passToSave, status, role);
 
-    // 🧹 Clear fields after add
-    txtName.setText("");
-    txtEmail.setText("");
-    txtPhone.setText("");
-    txtPassword.setText("");
-    txtStatus.setText("");
-    txtRole.setText("");
-    
+        JOptionPane.showMessageDialog(this, "Customer added successfully! They can now log in.");
+
+        // 4. Close and Refresh
+        new usermanagement().setVisible(true);
+        this.dispose();
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+    }
 // TODO add your handling code here:
     }//GEN-LAST:event_jToggleButton1ActionPerformed
 
@@ -198,6 +196,10 @@ if (result == JOptionPane.OK_OPTION) {
  
 // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
+
+    private void cbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cbStatusActionPerformed
 
     /**
      * @param args the command line arguments
@@ -236,6 +238,8 @@ if (result == JOptionPane.OK_OPTION) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> cbRole;
+    private javax.swing.JComboBox<String> cbStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -251,7 +255,5 @@ if (result == JOptionPane.OK_OPTION) {
     private javax.swing.JTextField txtName;
     private javax.swing.JTextField txtPassword;
     private javax.swing.JTextField txtPhone;
-    private javax.swing.JTextField txtRole;
-    private javax.swing.JTextField txtStatus;
     // End of variables declaration//GEN-END:variables
 }

@@ -109,24 +109,24 @@ public void loadTable() {
         jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 140, -1, 280));
 
         btn_submit_return.setBackground(new java.awt.Color(255, 204, 153));
-        btn_submit_return.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        btn_submit_return.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         btn_submit_return.setText("Return");
         btn_submit_return.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btn_submit_returnActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_submit_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 210, -1, -1));
+        jPanel1.add(btn_submit_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 210, 90, 40));
 
         btn_back.setBackground(new java.awt.Color(255, 204, 153));
-        btn_back.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        btn_back.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         btn_back.setText("Back");
         btn_back.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btn_backActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 300, 90, -1));
+        jPanel1.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 300, 90, 40));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 460));
 

@@ -32,17 +32,31 @@ public class editprofile extends javax.swing.JFrame {
     public editprofile() {
         initComponents();
       loadCurrentProfile();
+      
+      // Style sidebar buttons (Flat look)
+    styleButton(jButton1); // Home
+    styleButton(jButton2); // Book a Car
+    styleButton(jButton3); // Logout
+    
+    // Style action buttons (Keep background but remove clunky borders)
+    savebtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    cancelBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
     }
-
-    private void loadCurrentProfile() {
-        Session sess = Session.getInstance();
-        if(sess != null){
-            // Usba ang getFname() ngadto sa getName()
-            username.setText(sess.getName()); 
-            email.setText(sess.getEmail());
-            status.setText(sess.getU_status());
-        }
+private void styleButton(javax.swing.JButton btn) {
+    btn.setBorderPainted(false);
+    btn.setContentAreaFilled(false);
+    btn.setFocusPainted(false);
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+}
+   private void loadCurrentProfile() {
+    Session sess = Session.getInstance();
+    if(sess != null){
+        username.setText(sess.getName()); 
+        txt_email.setText(sess.getEmail());
+        // Set the ComboBox value from the session
+        comboStatus.setSelectedItem(sess.getU_status());
     }
+}
 
     // Kini ang method nga mo-save sa database
    private void saveProfile() {
@@ -50,9 +64,16 @@ public class editprofile extends javax.swing.JFrame {
     int userId = sess.getId(); 
 
     String newName = username.getText();
-    String newEmail = email.getText();
-    String newStatus = status.getText();
+    String newEmail = txt_email.getText();
+    
+    // FIX: Get the selected item from the ComboBox and convert to String
+    String newStatus = comboStatus.getSelectedItem().toString(); 
 
+    // 1. Basic Validation
+    if (newName.isEmpty() || newEmail.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Validation Error: Name and Email are required!");
+        return;
+    }
     // 1. Basic Validation
     if (newName.isEmpty() || newEmail.isEmpty()) {
         JOptionPane.showMessageDialog(this, "Validation Error: Name and Email are required!");
@@ -113,14 +134,15 @@ public class editprofile extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         username = new javax.swing.JTextField();
-        email = new javax.swing.JTextField();
-        status = new javax.swing.JTextField();
+        txt_email = new javax.swing.JTextField();
         savebtn = new javax.swing.JButton();
         cancelBtn = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
+        jLabel4 = new javax.swing.JLabel();
+        comboStatus = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -143,12 +165,12 @@ public class editprofile extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel2.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 134, 120, -1));
+        jPanel2.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 60, 120, -1));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jButton2.setText("Book a Car");
-        jPanel2.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 248, -1, -1));
+        jPanel2.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 150, -1, -1));
 
         jButton3.setBackground(new java.awt.Color(255, 204, 153));
         jButton3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -158,29 +180,21 @@ public class editprofile extends javax.swing.JFrame {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel2.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(13, 358, 120, -1));
+        jPanel2.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 240, 120, -1));
 
-        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 140, 460));
+        jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 140, 360));
 
         username.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         username.setForeground(new java.awt.Color(51, 51, 51));
         jPanel1.add(username, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 160, 220, -1));
 
-        email.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        email.addActionListener(new java.awt.event.ActionListener() {
+        txt_email.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        txt_email.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                emailActionPerformed(evt);
+                txt_emailActionPerformed(evt);
             }
         });
-        jPanel1.add(email, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 220, 220, -1));
-
-        status.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        status.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                statusActionPerformed(evt);
-            }
-        });
-        jPanel1.add(status, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 280, 220, -1));
+        jPanel1.add(txt_email, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 220, 220, -1));
 
         savebtn.setBackground(new java.awt.Color(255, 204, 153));
         savebtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -212,22 +226,19 @@ public class editprofile extends javax.swing.JFrame {
 
         jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel3.setText("Status");
-        jPanel1.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 280, -1, -1));
+        jPanel1.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 272, -1, 30));
 
-        jPanel3.setBackground(new java.awt.Color(255, 204, 153));
+        jPanel3.setBackground(new java.awt.Color(255, 255, 204));
+        jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 770, Short.MAX_VALUE)
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
+        jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
+        jLabel4.setText("EDIT PROFILE");
+        jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 30, -1, -1));
 
-        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 0, 770, -1));
+        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 100));
+
+        comboStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pending", "Approve" }));
+        jPanel1.add(comboStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 272, 220, 30));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 460));
 
@@ -235,59 +246,57 @@ public class editprofile extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void statusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_statusActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_statusActionPerformed
-
-    private void emailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emailActionPerformed
-        // TODO add your handling code here:
-         String newName = username.getText();
-        String newEmail = email.getText();
-        String newStatus = status.getText();
-
-    }//GEN-LAST:event_emailActionPerformed
+    private void txt_emailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_emailActionPerformed
+      String newName = username.getText();
+    String newEmail = txt_email.getText();
+    
+    // Use getSelectedItem() and cast it to String
+    String newStatus = comboStatus.getSelectedItem().toString();
+    }//GEN-LAST:event_txt_emailActionPerformed
 
     private void savebtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_savebtnActionPerformed
- Session sess = Session.getInstance();
-    int userId = sess.getId(); 
-
+ String newEmail = txt_email.getText().trim();
     String newName = username.getText().trim();
-    String newEmail = email.getText().trim();
-    String newStatus = status.getText().trim();
+    // Get the selected item from the ComboBox
+    String newStatus = comboStatus.getSelectedItem().toString(); 
+    
+    int currentUserId = Session.getInstance().getId();
 
-    // 1. Siguroha nga naay sulod ang fields
-    if (newName.isEmpty() || newEmail.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Palihug ayaw biyaig blangko!");
+    // 1. Basic Validation
+    if (newName.isEmpty() || newEmail.isEmpty() || !newEmail.contains("@")) {
+        JOptionPane.showMessageDialog(this, "Please ensure Name and Email are valid.");
         return;
     }
 
-    String sql = "UPDATE tbl_user SET name = ?, email = ?, u_status = ? WHERE u_id = ?";
+    config db = new config();
+    
+    // 2. Duplicate Email Check
+    String checkSql = "SELECT email FROM tbl_user WHERE email = ? AND u_id != ?";
+    String duplicateEmail = db.getSingleValue(checkSql, newEmail, currentUserId);
 
-    // 2. KINI ANG SOLUSYON PARA DILI MA-LOCK:
-    // Gamita ang try(...) aron automatic ma-close ang connection
-    try (Connection conn = cfg.connectDB(); 
-         PreparedStatement pst = conn.prepareStatement(sql)) {
-
-        pst.setString(1, newName);
-        pst.setString(2, newEmail);
-        pst.setString(3, newStatus);
-        pst.setInt(4, userId);
-
-        int updated = pst.executeUpdate();
-
-        if (updated > 0) {
-            // Update ang session para refresh ang display sa profileforuser
-            sess.setName(newName);
-            sess.setEmail(newEmail);
-            sess.setU_status(newStatus);
-
-            JOptionPane.showMessageDialog(this, "Profile updated!");
-            new profileforuser().setVisible(true);
-            this.dispose(); 
-        }
-    } catch (SQLException ex) {
-        JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage());
+    if (duplicateEmail != null) {
+        JOptionPane.showMessageDialog(this, "This email is already registered to another account.");
+        return; 
     }
+
+    // 3. Update the record (Adding name and status to the SQL)
+    String updateSql = "UPDATE tbl_user SET name = '" + newName + 
+                       "', email = '" + newEmail + 
+                       "', u_status = '" + newStatus + 
+                       "' WHERE u_id = " + currentUserId;
+    
+    db.updateData(updateSql);
+    
+    // 4. Sync the Session
+    Session sess = Session.getInstance();
+    sess.setName(newName);
+    sess.setEmail(newEmail);
+    sess.setU_status(newStatus);
+    
+    JOptionPane.showMessageDialog(this, "Profile updated successfully!");
+    
+    new profileforuser().setVisible(true);
+    this.dispose();
 // TODO add your handling code here:
     }//GEN-LAST:event_savebtnActionPerformed
 
@@ -360,18 +369,19 @@ public class editprofile extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton cancelBtn;
-    private javax.swing.JTextField email;
+    private javax.swing.JComboBox<String> comboStatus;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JButton savebtn;
-    private javax.swing.JTextField status;
+    private javax.swing.JTextField txt_email;
     private javax.swing.JTextField username;
     // End of variables declaration//GEN-END:variables
 

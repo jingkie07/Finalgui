@@ -43,6 +43,7 @@ public class addcar extends javax.swing.JFrame {
         txtPathStore = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         carCategory = new javax.swing.JComboBox<>();
+        jButton3 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -96,7 +97,7 @@ public class addcar extends javax.swing.JFrame {
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jButton2.setText("ADD");
+        jButton2.setText("Add");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
@@ -112,6 +113,16 @@ public class addcar extends javax.swing.JFrame {
 
         carCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sedan", "SUV", "Van", "Economy" }));
         jPanel3.add(carCategory, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 260, 220, 40));
+
+        jButton3.setBackground(new java.awt.Color(255, 204, 153));
+        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton3.setText("Back");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, -1, 30));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 
@@ -154,53 +165,85 @@ public class addcar extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-   String name = txtCarName.getText();
-    String price = txtPrice.getText();
+  String name = txtCarName.getText().trim();
+    String priceStr = txtPrice.getText().trim();
     String imagePath = txtPathStore.getText();
-    // Grab the value from your ComboBox
     String type = carCategory.getSelectedItem().toString(); 
 
-    if (name.isEmpty() || price.isEmpty() || imagePath.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Palihog fill-up sa tanan!");
+    // 1. VALIDATION: Siguroa nga naay sulod tanan
+    if (name.isEmpty() || priceStr.isEmpty() || imagePath.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Palihog kumpyuha ang tanan nga fields!");
         return;
     }
 
     config.config cfg = new config.config();
     
-    // Updated SQL to match your screenshot: car_id, car_name, car type, price_perday, status, image_path
-    // Note: I used `car type` to handle the space shown in your DB tool.
-    String sql = "INSERT INTO tbl_cars (car_name, `car type`, price_perday, status, image_path) VALUES (?, ?, ?, 'Available', ?)";
+    // 2. SQL FIX: Gigamit ang 'car_type' (naay underscore) base sa imong DB
+    String sql = "INSERT INTO tbl_cars (car_name, car_type, price_perday, status, image_path) VALUES (?, ?, ?, 'Available', ?)";
 
     try {
         java.sql.Connection conn = cfg.getSharedConnection();
         java.sql.PreparedStatement pstmt = conn.prepareStatement(sql);
         
+        // Pag-convert sa price ngadto sa Integer tungod kay INTEGER ang sa DB
+        int price = Integer.parseInt(priceStr); 
+
         pstmt.setString(1, name);
-        pstmt.setString(2, type); // This goes into the 'car type' column
-        pstmt.setString(3, price);
-        pstmt.setString(4, imagePath);
+        pstmt.setString(2, type);      // car_type column
+        pstmt.setInt(3, price);         // price_perday column
+        pstmt.setString(4, imagePath);  // image_path column
         
         pstmt.executeUpdate();
         pstmt.close();
 
         javax.swing.JOptionPane.showMessageDialog(this, "Car Added Successfully!");
 
+        // Pag-abli sa management frame human ma-save
         new Admin.carmanagement().setVisible(true);
         this.dispose();
 
+    } catch (NumberFormatException e) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Error: Ang 'Price' kinahanglan numero gyud!");
     } catch (java.sql.SQLException e) {
         javax.swing.JOptionPane.showMessageDialog(this, "Database Error: " + e.getMessage());
     }
-    
 
 // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-                                        
+
+    main.Session sess = main.Session.getInstance();
+    
+    // 2. Susiha kon naay naka-login (kon ang email kay null o empty)
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        
+        // 3. Pagpakita og Security Alert
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Please log in first!", "Access Denied", javax.swing.JOptionPane.ERROR_MESSAGE);
+        
+        // 4. I-redirect ang user balik sa Login form
+        new main.Login().setVisible(true);
+        
+        // 5. I-close kining 'addcar' frame aron dili gyud sila makakita sa sulod
+        this.dispose();
+    } else {
+        // Opsyonal: I-check kon Admin ba gyud ang naka-login (Security Layer)
+        if (!sess.getU_role().equalsIgnoreCase("Admin")) {
+             javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Admin Access Only!");
+             new main.Login().setVisible(true);
+             this.dispose();
+        }
+    }                                        
   
         // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+         
+        new Admindashboard().setVisible(true);
+    this.dispose();// TODO add your handling code here:
+// TODO add your handling code here:
+    }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -241,6 +284,7 @@ public class addcar extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> carCategory;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

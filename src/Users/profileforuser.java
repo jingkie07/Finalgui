@@ -34,26 +34,70 @@ config cfg = new config();
      
    // Modernize Sidebar Buttons
     styleButton(jButton1); // Edit Profile
-    styleButton(jButton2); // Home
-    styleButton(jButton3); // Book a Car
-    styleButton(jButton4); // My Booking
+    styleButton(jButton5); // Home
+    
         
     }
 
-     private void styleButton(javax.swing.JButton btn) {
+    private void styleButton(javax.swing.JButton btn) {
     btn.setBorderPainted(false);
     btn.setContentAreaFilled(false);
     btn.setFocusPainted(false);
     btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    
+    // I-align nato sa wala para murag tinuod nga menu
+    btn.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+    btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 0));
+
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            // Ang text color lang ang mausab ngadto sa Dark Orange/Brown
+            btn.setForeground(new java.awt.Color(204, 102, 0)); 
+            
+            // Himoon natong Bold para naay emphasis
+            btn.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 14));
+        }
+
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            // Balik sa original nga Black color
+            btn.setForeground(java.awt.Color.BLACK);
+            btn.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 14));
+        }
+    });
 }
     private void loadProfile() {
-        Session sess = Session.getInstance();
-        username.setText("NAME: " + sess.getName());
-        email.setText("EMAIL: " + sess.getEmail());
-        status.setText("STATUS: " + sess.getU_status());
-        role.setText("ROLE: " + sess.getU_role());
-    }
+    main.Session sess = main.Session.getInstance();
+    
+    // 1. I-update ang mga Text Labels
+    username.setText("NAME: " + sess.getName());
+    email.setText("EMAIL: " + sess.getEmail());
+    status.setText("STATUS: " + sess.getU_status());
+    role.setText("ROLE: " + sess.getU_role());
+    
+    // KINI ANG FIX PARA SA PHONE:
+    jLabel2.setText("PHONE: " + sess.getPhone()); 
 
+    // 2. KINI ANG FIX PARA SA PICTURE (jLabel3):
+    String imagePath = sess.getProfileImage();
+    
+    if (imagePath != null && !imagePath.isEmpty()) {
+        try {
+            ImageIcon icon = new ImageIcon(imagePath);
+            // I-scale ang image para mosakto sa gidak-on sa jLabel3
+            Image img = icon.getImage().getScaledInstance(jLabel3.getWidth(), jLabel3.getHeight(), Image.SCALE_SMOOTH);
+            jLabel3.setIcon(new ImageIcon(img));
+            jLabel3.setText(""); // Tangtangon ang text kon naay picture
+        } catch (Exception e) {
+            System.out.println("Error loading profile image: " + e.getMessage());
+            jLabel3.setText("Image Error");
+        }
+    } else {
+        jLabel3.setIcon(null);
+        jLabel3.setText("No Image");
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -65,18 +109,23 @@ config cfg = new config();
 
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
         username = new javax.swing.JLabel();
         email = new javax.swing.JLabel();
         status = new javax.swing.JLabel();
         role = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
+        jButton5 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                formWindowActivated(evt);
+            }
+        });
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -84,64 +133,23 @@ config cfg = new config();
 
         jPanel2.setBackground(new java.awt.Color(255, 204, 153));
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        jButton2.setBackground(new java.awt.Color(255, 204, 153));
-        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
-        jButton2.setText("Home");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
-            }
-        });
-        jPanel2.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 30, 140, 40));
-
-        jButton3.setBackground(new java.awt.Color(255, 204, 153));
-        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
-        jButton3.setText("Book a Car");
-        jButton3.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton3ActionPerformed(evt);
-            }
-        });
-        jPanel2.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 110, 140, 40));
-
-        jButton4.setBackground(new java.awt.Color(255, 204, 153));
-        jButton4.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
-        jButton4.setText("My Booking");
-        jButton4.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton4ActionPerformed(evt);
-            }
-        });
-        jPanel2.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 140, 40));
-
-        jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
-        jButton1.setText("Edit Profile");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-        jPanel2.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 270, 140, 40));
-
         jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 90, 170, 370));
 
         username.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         username.setText("Name");
-        jPanel1.add(username, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 190, 200, 40));
+        jPanel1.add(username, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 230, 200, 40));
 
         email.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         email.setText("Email");
-        jPanel1.add(email, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 270, 250, 40));
+        jPanel1.add(email, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 300, 250, 40));
 
         status.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         status.setText("Status");
-        jPanel1.add(status, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 250, 200, 50));
+        jPanel1.add(status, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 300, 200, 50));
 
         role.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         role.setText("Role");
-        jPanel1.add(role, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 180, 190, 40));
+        jPanel1.add(role, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 230, 190, 40));
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 204));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -152,7 +160,32 @@ config cfg = new config();
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 90));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 460));
+        jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel2.setText("Phone");
+        jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 370, 210, 30));
+        jPanel1.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 110, 150, 100));
+
+        jButton1.setBackground(new java.awt.Color(255, 204, 153));
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton1.setText("Edit Profile");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 400, 140, 40));
+
+        jButton5.setBackground(new java.awt.Color(255, 204, 153));
+        jButton5.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton5.setText("Back");
+        jButton5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton5ActionPerformed(evt);
+            }
+        });
+        jPanel1.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 400, 130, 40));
+
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 790, 460));
 
         pack();
         setLocationRelativeTo(null);
@@ -164,22 +197,33 @@ config cfg = new config();
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        new userbookacar().setVisible(true); // Open the edit profile JFrame
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+      // 1. Kuhaon ang instance sa Session
+    main.Session sess = main.Session.getInstance();
+    
+    // 2. I-check kon ang email ba kay null o empty (pasabot wala naka-login)
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        
+        // I-notif ang user
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Access denied. Please log in first!");
+        
+        // I-redirect balik sa Login Page
+        new main.Login().setVisible(true);
+        
+        // I-close kining Profile window
+        this.dispose();
+    } else {
+        // Kon naka-login, i-refresh ang labels para sigurado nga updated ang makita
+        loadProfile();
+    }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formWindowActivated
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+       new Userdashboard().setVisible(true); // Open the edit profile JFrame
         this.dispose();
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton3ActionPerformed
-
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        new Userdashboard().setVisible(true); // Open Admin Dashboard
-        this.dispose();         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
-
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        new userbookingdetails().setVisible(true); // Open Admin Dashboard
-        this.dispose();  
-// TODO add your handling code here:
-    }//GEN-LAST:event_jButton4ActionPerformed
+    }//GEN-LAST:event_jButton5ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -219,10 +263,10 @@ config cfg = new config();
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel email;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

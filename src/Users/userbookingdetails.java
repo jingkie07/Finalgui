@@ -12,6 +12,9 @@ import main.Session;
 import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JTable;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import javax.swing.JFileChooser;
 /**
  *
  * @author Jingkie
@@ -56,23 +59,41 @@ public userbookingdetails(int id, String name, String price, String imgPath) {
 
 // DEFAULT CONSTRUCTOR (Para dili mo-error ang NetBeans)
 
+
 public void displayMyRentals() {
     try {
         main.Session sess = main.Session.getInstance();
         int loggedInId = sess.getId(); 
 
-        // SQL: Kuhaon ang booking history sa user
+        // Gi-update nako ang SQL aron maapil ang tanang status (History)
+        // Ug naggamit ko og ORDER BY para ang pinakabag-o naa sa taas
         String sql = "SELECT r.r_id AS 'ID', c.car_name AS 'Car', r.start_date AS 'Start Date', "
                    + "r.end_date AS 'End Date', r.total_fee AS 'Total PHP', r.r_status AS 'Status' "
                    + "FROM tbl_rentals r "
                    + "JOIN tbl_cars c ON r.car_id = c.car_id "
-                   + "WHERE r.u_id = '" + loggedInId + "'";
+                   + "WHERE r.u_id = '" + loggedInId + "' "
+                   + "ORDER BY r.r_id DESC"; // Pinaka-recent nga booking ang unahon
 
-        // Siguroha nga 'carRentalTable' ang variable name sa imong table sa Design
         cfg.displayData(sql, car_Rental_Table); 
 
     } catch (Exception e) {
         System.out.println("Error: " + e.getMessage());
+    }
+}
+    private void saveReceiptToFile(String content, String rentId) {
+    JFileChooser fileChooser = new JFileChooser();
+    fileChooser.setDialogTitle("Save Your Receipt");
+    fileChooser.setSelectedFile(new java.io.File("Rental_Receipt_" + rentId + ".txt"));
+
+    int userSelection = fileChooser.showSaveDialog(this);
+    if (userSelection == JFileChooser.APPROVE_OPTION) {
+        java.io.File fileToSave = fileChooser.getSelectedFile();
+        try (PrintWriter out = new PrintWriter(new FileWriter(fileToSave))) {
+            out.println(content);
+            JOptionPane.showMessageDialog(this, "Saved to: " + fileToSave.getAbsolutePath());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error saving: " + e.getMessage());
+        }
     }
 }
     
@@ -89,14 +110,15 @@ public void displayMyRentals() {
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        lbl_image = new javax.swing.JLabel();
         lbl_car = new javax.swing.JLabel();
         lbl_start = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        jPanel4 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         car_Rental_Table = new javax.swing.JTable();
         btn_view_receipt = new javax.swing.JButton();
+        jButton1 = new javax.swing.JButton();
+        lbl_image = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -112,7 +134,7 @@ public void displayMyRentals() {
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
-        jLabel1.setText("USER BOOKING DETAILS");
+        jLabel1.setText("MY BOOKING HISTORY");
         jPanel2.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 30, -1, -1));
 
         jPanel1.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 3, 910, 110));
@@ -120,23 +142,15 @@ public void displayMyRentals() {
         jPanel3.setBackground(new java.awt.Color(255, 204, 153));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jButton1.setBackground(new java.awt.Color(255, 204, 153));
-        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
-        jButton1.setText("Back");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(43, 200, 100, 40));
-        jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 100, 240, 190));
-
         lbl_car.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jPanel3.add(lbl_car, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 20, 100, 30));
         jPanel3.add(lbl_start, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 20, 140, 40));
 
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 30, -1, -1));
+
+        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         car_Rental_Table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -148,7 +162,7 @@ public void displayMyRentals() {
         ));
         jScrollPane1.setViewportView(car_Rental_Table);
 
-        jPanel3.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 50, 610, 270));
+        jPanel4.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 60, 430, 270));
 
         btn_view_receipt.setBackground(new java.awt.Color(255, 204, 153));
         btn_view_receipt.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -158,7 +172,20 @@ public void displayMyRentals() {
                 btn_view_receiptActionPerformed(evt);
             }
         });
-        jPanel3.add(btn_view_receipt, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 120, -1, 40));
+        jPanel4.add(btn_view_receipt, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 110, -1, 40));
+
+        jButton1.setBackground(new java.awt.Color(255, 204, 153));
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton1.setText("Back");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel4.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 210, 100, 40));
+        jPanel4.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 80, 190, 190));
+
+        jPanel3.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 0, 780, 360));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 110, 910, 360));
 
@@ -175,61 +202,90 @@ public void displayMyRentals() {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-      
+      // 1. Kuhaon ang Session data
+    main.Session sess = main.Session.getInstance();
+    
+    // 2. Susiha kon naay email (validation kon naka-login ba)
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        
+        // I-notify ang intruder
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Access denied. Log in first to view your bookings!");
+        
+        // I-redirect sa Login Page
+        new main.Login().setVisible(true);
+        
+        // I-close kining current window
+        this.dispose();
+    } else {
+        // Kon valid ang session, i-refresh ang table para makita ang latest bookings
+        displayMyRentals();
+    }
         // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_view_receiptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_view_receiptActionPerformed
-       int rowIndex = car_Rental_Table.getSelectedRow();
+    int rowIndex = car_Rental_Table.getSelectedRow();
 
+    // 1. Check if a row is selected
     if (rowIndex < 0) {
-        JOptionPane.showMessageDialog(this, "Pick a booking in table!");
-    } else {
-        // 1. Kuhaon ang data gikan sa napilian nga row sa table
-        String id = car_Rental_Table.getValueAt(rowIndex, 0).toString();
-        String car = car_Rental_Table.getValueAt(rowIndex, 1).toString();
-        String total = car_Rental_Table.getValueAt(rowIndex, 4).toString();
-        String status = car_Rental_Table.getValueAt(rowIndex, 5).toString();
+        JOptionPane.showMessageDialog(this, "Please select a booking from the table first!", "No Selection", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
 
-        main.Session sess = main.Session.getInstance();
-        String customer = sess.getFname() + " " + sess.getLname();
+    String status = car_Rental_Table.getValueAt(rowIndex, 5).toString();
+if (status.equalsIgnoreCase("Pending") || status.equalsIgnoreCase("Pending Return")) {
+    JOptionPane.showMessageDialog(this, 
+        "Receipt is not yet available for '" + status + "' status.\nIt must be Approved or Returned first.", 
+        "Notice", JOptionPane.WARNING_MESSAGE);
+    return;
+}
+    // 3. Retrieve Data for the Receipt
+    String id = car_Rental_Table.getValueAt(rowIndex, 0).toString();
+    String car = car_Rental_Table.getValueAt(rowIndex, 1).toString();
+    String start = car_Rental_Table.getValueAt(rowIndex, 2).toString();
+    String end = car_Rental_Table.getValueAt(rowIndex, 3).toString(); 
+    String total = car_Rental_Table.getValueAt(rowIndex, 4).toString();   
+    
+    main.Session sess = main.Session.getInstance();
+    String customer = sess.getFname() + " " + sess.getLname();
 
-        // 2. I-format ang Receipt String
-        String receiptHeader = (status.equalsIgnoreCase("Approved")) 
-                               ? "       OFFICIAL RENTAL RECEIPT            \n" 
-                               : "      BOOKING SUMMARY (PENDING)           \n";
+    // 4. Format the Receipt Content
+    String receiptContent =  
+          "==========================================\n"
+        + "          OFFICIAL RENTAL RECEIPT          \n"
+        + "==========================================\n"
+        + " Receipt No : #RENT-" + id + "\n"
+        + " Customer   : " + customer + "\n"
+        + "------------------------------------------\n"
+        + " Car Model  : " + car + "\n"
+        + " Start Date : " + start + "\n"
+        + " End Date   : " + end + "\n"
+        + "------------------------------------------\n"
+        + " TOTAL PAID : PHP " + total + "\n"
+        + " STATUS     : APPROVED\n"
+        + "==========================================\n"
+        + " Date Printed: " + java.time.LocalDate.now() + "\n"
+        + "==========================================";
 
-        String receipt = 
-              "==========================================\n"
-            + receiptHeader
-            + "==========================================\n"
-            + " Receipt No : #RENT-" + id + "\n"
-            + " Customer   : " + customer + "\n"
-            + "------------------------------------------\n"
-            + " Car Model  : " + car + "\n"
-            + " Total Fee  : PHP " + total + "\n"
-            + "------------------------------------------\n"
-            + " STATUS     : " + status.toUpperCase() + "\n"
-            + "==========================================\n";
+    // 5. English Choice Dialog
+    Object[] options = {"View Only", "Download Receipt", "Cancel"};
+    int choice = JOptionPane.showOptionDialog(this, 
+            "Your booking is approved! What would you like to do?", 
+            "Receipt Options", 
+            JOptionPane.YES_NO_CANCEL_OPTION, 
+            JOptionPane.QUESTION_MESSAGE, 
+            null, options, options[0]);
 
-        if (status.equalsIgnoreCase("Approved")) {
-            receipt += "   This is your proof of rental. Enjoy!   \n"
-                    + "       Thank you for choosing us!         \n";
-        } else {
-            receipt += "   Please wait for Admin to approve.      \n"
-                    + "   Show this to the counter for inquiry.  \n";
-        }
-        
-        receipt += "==========================================";
-
-        // 3. I-display sa JTextArea para nindot ang alignment (Monospaced font)
-        javax.swing.JTextArea txtArea = new javax.swing.JTextArea(receipt);
+    if (choice == 0) { // VIEW ONLY
+        javax.swing.JTextArea txtArea = new javax.swing.JTextArea(receiptContent);
         txtArea.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
         txtArea.setEditable(false);
-        txtArea.setMargin(new java.awt.Insets(10, 10, 10, 10));
-
-        JOptionPane.showMessageDialog(this, new javax.swing.JScrollPane(txtArea), "Rental Receipt", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, new javax.swing.JScrollPane(txtArea), "Receipt Preview", JOptionPane.INFORMATION_MESSAGE);
+        
+    } else if (choice == 1) { // DOWNLOAD
+        saveReceiptToFile(receiptContent, id);
     }
+
         // TODO add your handling code here:
     }//GEN-LAST:event_btn_view_receiptActionPerformed
 
@@ -277,6 +333,7 @@ public void displayMyRentals() {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lbl_car;
     private javax.swing.JLabel lbl_image;

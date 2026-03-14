@@ -7,6 +7,7 @@ public class Session {
     private int id; 
     private String name;
     private String email;
+    private String phone; // GIDUGANG KINI
     private String u_status;
     private String u_role;
     private String profileImagePath; 
@@ -26,6 +27,9 @@ public class Session {
     public void setName(String name) { this.name = name; }
 
     public void setEmail(String email) { this.email = email; }
+    
+    // GIDUGANG PARA SA PHONE
+    public void setPhone(String phone) { this.phone = phone; }
 
     public void setU_status(String u_status) { this.u_status = u_status; }
 
@@ -43,6 +47,9 @@ public class Session {
     public String getName() { return name; }
 
     public String getEmail() { return email; }
+    
+    // GIDUGANG PARA SA PHONE
+    public String getPhone() { return phone; }
 
     public String getU_status() { return u_status; }
 

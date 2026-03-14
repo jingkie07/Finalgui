@@ -6,6 +6,8 @@
 package Admin;
 
 import javax.swing.JOptionPane;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 
 /**
@@ -21,9 +23,9 @@ config.config cfg = new config.config();
         initComponents();
         loadTable();
     }
-    public void loadTable() {
-    // Index 0: r_id, Index 1: name, Index 2: car_name, Index 3: r_status, Index 4: car_id
-    String sql = "SELECT r.r_id, u.name, c.car_name, r.r_status, c.car_id "
+  public void loadTable() {
+    // Ilisdi ang r.due_date ngadto sa r.end_date
+    String sql = "SELECT r.r_id, u.name, c.car_name, r.r_status, c.car_id, r.end_date "
                + "FROM tbl_rentals r "
                + "JOIN tbl_user u ON r.u_id = u.u_id "
                + "JOIN tbl_cars c ON r.car_id = c.car_id "
@@ -49,6 +51,11 @@ config.config cfg = new config.config();
         jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                formWindowActivated(evt);
+            }
+        });
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
@@ -64,7 +71,7 @@ config.config cfg = new config.config();
         ));
         jScrollPane1.setViewportView(tbl_rented);
 
-        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 130, 570, 270));
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 160, 570, 270));
 
         jPanel2.setBackground(new java.awt.Color(255, 204, 153));
 
@@ -98,7 +105,7 @@ config.config cfg = new config.config();
                 btn_returnActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(147, 280, 80, 40));
+        jPanel1.add(btn_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 190, 80, 40));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -108,7 +115,7 @@ config.config cfg = new config.config();
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(143, 200, 80, 40));
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 270, 80, 40));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 460));
 
@@ -117,19 +124,47 @@ config.config cfg = new config.config();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btn_returnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_returnActionPerformed
-       int row = tbl_rented.getSelectedRow();
-       if(row == -1){
-    JOptionPane.showMessageDialog(this, "Please Select from the table!");
-       } else {
-    String id = tbl_rented.getValueAt(row, 0).toString();
+    int row = tbl_rented.getSelectedRow();
     
-    // I-update ang status sa sakyanan
-    String sql = "UPDATE tbl_cars SET status = 'Available' WHERE car_id = '" + id + "'";
-    cfg.updateData(sql);
-    
-    JOptionPane.showMessageDialog(this, "Success! The car is successful.");
-    loadTable(); // I-refresh ang table
-}
+    // 1. Check kon naay gi-select nga row
+    if(row == -1){
+        JOptionPane.showMessageDialog(this, "Please select a record in the table!");
+        return;
+    }
+
+    try {
+        // 2. Kuhaon ang IDs gikan sa table
+        // Siguroha nga Index 0 ang r_id ug Index 4 ang car_id sa imong loadTable()
+        String r_id = tbl_rented.getValueAt(row, 0).toString();
+        String c_id = tbl_rented.getValueAt(row, 4).toString();
+        
+        // 3. Simple Confirmation Dialog (Wala nay penalty)
+        int confirm = JOptionPane.showConfirmDialog(this, 
+            "I-proseso ang pag-uli para sa Rental ID: " + r_id + "?", 
+            "Confirm Return", JOptionPane.YES_NO_OPTION);
+        
+        if(confirm == JOptionPane.YES_OPTION){
+            
+            // A. I-update ang status sa Rental ngadto sa 'Returned'
+            // NOTE: Kon ang r_id kay Number sa database, ayaw butangi og single quotes ('')
+            String sqlRental = "UPDATE tbl_rentals SET r_status = 'Returned' WHERE r_id = " + r_id;
+            cfg.updateData(sqlRental);
+            
+            // B. I-update ang status sa Car balik sa 'Available'
+            // NOTE: Kon ang car_id kay Number sa database, ayaw pud butangi og single quotes
+            String sqlCar = "UPDATE tbl_cars SET status = 'Available' WHERE car_id = " + c_id;
+            cfg.updateData(sqlCar);
+            
+            // 4. Success Message ug Refresh
+            JOptionPane.showMessageDialog(this, "Success!the car is now available.");
+            loadTable(); // Tawgon ni para ma-refresh ang listahan sa table
+        }
+        
+    } catch (Exception e) {
+        // I-print ang error sa console para makita nimo ang tinuod nga rason kon mo-error
+        System.out.println("Return Error: " + e.getMessage());
+        JOptionPane.showMessageDialog(this, "Error processing return: " + e.getMessage());
+    }
         // TODO add your handling code here:
     }//GEN-LAST:event_btn_returnActionPerformed
 
@@ -139,6 +174,26 @@ config.config cfg = new config.config();
     this.dispose();
 // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+     // 1. Tawgon ang Session instance
+    main.Session sess = main.Session.getInstance();
+    
+    // 2. Check kon ang email sa session kay empty (pasabot wala ni-login)
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        
+        // 3. Pakita og Security Alert
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Please log in first!", "Access Denied", javax.swing.JOptionPane.ERROR_MESSAGE);
+        
+        // 4. I-redirect sa Login page
+        main.Login log = new main.Login();
+        log.setVisible(true);
+        
+        // 5. I-close kining ReturnCar frame
+        this.dispose();
+    }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formWindowActivated
 
     /**
      * @param args the command line arguments

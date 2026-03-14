@@ -72,33 +72,51 @@ public javax.swing.ImageIcon ResizeImage(String ImagePath) {
 public void setDetails(String name, String price, String imgPath) {
     lbl_car.setText(name);
     lbl_start.setText(price);
-    lbl_image.setIcon(ResizeImage(imgPath)); // Set the image here too
+    
+    if (imgPath != null && !imgPath.isEmpty()) {
+        lbl_image.setIcon(ResizeImage(imgPath));
+    }
+
     try {
         this.dailyRate = Double.parseDouble(price);
     } catch (NumberFormatException e) {
         this.dailyRate = 0;
     }
     
-javax.swing.event.DocumentListener dl = new javax.swing.event.DocumentListener() {
-        public void insertUpdate(javax.swing.event.DocumentEvent e) { calculateTotal(); }
-        public void removeUpdate(javax.swing.event.DocumentEvent e) { calculateTotal(); }
-        public void changedUpdate(javax.swing.event.DocumentEvent e) { calculateTotal(); }
+    // DocumentListener para sa auto-calculate
+    javax.swing.event.DocumentListener dl = new javax.swing.event.DocumentListener() {
+        public void insertUpdate(javax.swing.event.DocumentEvent e) { computeTotal(); } // Kinahanglan match sa imong method name
+        public void removeUpdate(javax.swing.event.DocumentEvent e) { computeTotal(); }
+        public void changedUpdate(javax.swing.event.DocumentEvent e) { computeTotal(); }
     };
 
-    // Note: Use your actual variable names from the Design tab (txtdate and txt_days)
-    txtdate.getDocument().addDocumentListener(dl);
-    txt_days.getDocument().addDocumentListener(dl);
+    // I-apply ang listener sa imong text fields
+    txt_end.getDocument().addDocumentListener(dl);
+    txt_start.getDocument().addDocumentListener(dl);
 }
-private void calculateTotal() {
-   try {
-        int days = Integer.parseInt(txt_days.getText());
-        double total = days * dailyRate;
-        lbl_total.setText("Total: PHP " + String.format("%.2f", total)); // Added formatting
-    } catch (NumberFormatException e) {
+private void computeTotal() {
+    try {
+        String sDate = txt_start.getText().trim();
+        String eDate = txt_end.getText().trim();
+
+        if (!sDate.isEmpty() && !eDate.isEmpty()) {
+            java.time.LocalDate d1 = java.time.LocalDate.parse(sDate);
+            java.time.LocalDate d2 = java.time.LocalDate.parse(eDate);
+
+            long days = java.time.temporal.ChronoUnit.DAYS.between(d1, d2);
+
+            if (days > 0) {
+                double total = days * dailyRate;
+                lbl_total.setText("Total: PHP " + String.format("%.2f", total));
+            } else {
+                lbl_total.setText("Total: PHP 0.00");
+            }
+        }
+    } catch (Exception e) {
+        // Pasagdan lang ni para dili saba samtang nag-type pa ang user
         lbl_total.setText("Total: PHP 0.00");
     }
 }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -115,8 +133,8 @@ private void calculateTotal() {
         lbl_car = new javax.swing.JLabel();
         lbl_start = new javax.swing.JLabel();
         lbl_image = new javax.swing.JLabel();
-        txt_days = new javax.swing.JTextField();
-        txtdate = new javax.swing.JTextField();
+        txt_start = new javax.swing.JTextField();
+        txt_end = new javax.swing.JTextField();
         lbl_total = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
@@ -163,31 +181,37 @@ private void calculateTotal() {
 
         lbl_car.setBackground(new java.awt.Color(255, 204, 153));
         lbl_car.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jPanel3.add(lbl_car, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 160, 130, 40));
+        jPanel3.add(lbl_car, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 160, 130, 40));
 
         lbl_start.setBackground(new java.awt.Color(255, 204, 153));
         lbl_start.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jPanel3.add(lbl_start, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 240, 150, 40));
+        jPanel3.add(lbl_start, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 240, 150, 40));
 
         lbl_image.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 280, 280, 170));
+        jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 280, 280, 170));
 
-        txt_days.addActionListener(new java.awt.event.ActionListener() {
+        txt_start.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txt_daysActionPerformed(evt);
+                txt_startActionPerformed(evt);
             }
         });
-        txt_days.addKeyListener(new java.awt.event.KeyAdapter() {
+        txt_start.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
-                txt_daysKeyReleased(evt);
+                txt_startKeyReleased(evt);
             }
         });
-        jPanel3.add(txt_days, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 130, 170, 40));
-        jPanel3.add(txtdate, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 220, 170, 40));
+        jPanel3.add(txt_start, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 130, 170, 40));
+
+        txt_end.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txt_endKeyReleased(evt);
+            }
+        });
+        jPanel3.add(txt_end, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 220, 170, 40));
 
         lbl_total.setBackground(new java.awt.Color(255, 204, 153));
         lbl_total.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jPanel3.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 300, 170, 40));
+        jPanel3.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 290, 270, 40));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -197,7 +221,7 @@ private void calculateTotal() {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 400, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 400, -1, -1));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -222,7 +246,7 @@ private void calculateTotal() {
         jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 320, -1, -1));
 
         jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel5.setText("NO Days:");
+        jLabel5.setText("Start Date:");
         jPanel3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 130, 90, 40));
 
         jLabel6.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -244,60 +268,53 @@ private void calculateTotal() {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txt_daysActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_daysActionPerformed
+    private void txt_startActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_startActionPerformed
+       
         // TODO add your handling code here:
-    }//GEN-LAST:event_txt_daysActionPerformed
+    }//GEN-LAST:event_txt_startActionPerformed
 
-    private void txt_daysKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txt_daysKeyReleased
-        try {
-        int days = Integer.parseInt(txt_days.getText());
-        double total = days * dailyRate;
-        lbl_total.setText("Total: PHP " + total);
-    } catch (NumberFormatException e) {
-        lbl_total.setText("Total: PHP 0.00");
-    }
+    private void txt_startKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txt_startKeyReleased
+     computeTotal();
 
 // TODO add your handling code here:
-    }//GEN-LAST:event_txt_daysKeyReleased
+    }//GEN-LAST:event_txt_startKeyReleased
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-
-    try {
-        // 1. Validation
-        if (txt_days.getText().trim().isEmpty() || txtdate.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please fill in all fields.");
-            return;
-        }
-
-        // 2. Prepare Data
-        main.Session sess = main.Session.getInstance();
-        int userId = sess.getId();
-        String totalStr = lbl_total.getText().replace("Total: PHP ", "").trim();
-
-        // 3. SQL Operations (Saving to Database)
-        // Note: I-make sure ang date format sakto sa imong DB
-        String sqlInsert = String.format(
-            "INSERT INTO tbl_rentals (u_id, car_id, start_date, end_date, total_fee, r_status) " +
-            "VALUES (%d, %d, '2026-02-20', '%s', '%s', 'Pending')",
-            userId, selectedCarId, txtdate.getText(), totalStr
-        );
-        cfg.addData(sqlInsert);
-
-        // Update car status to Rented
-        String sqlUpdateCar = "UPDATE tbl_cars SET status = 'Rented' WHERE car_id = " + selectedCarId;
-        cfg.updateData(sqlUpdateCar); 
-
-        // 4. Success Message (No more receipt here!)
-        JOptionPane.showMessageDialog(this, "Booking Requested Successfully!\nGo to 'My Bookings' to view your receipt.");
-        
-        // 5. Navigate back to User Dashboard or Car List
-        new userbookacar().setVisible(true);
-        this.dispose();
-
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+try {
+    // 1. Validation
+    if (txt_start.getText().trim().isEmpty() || txt_end.getText().trim().isEmpty() || lbl_total.getText().equals("Total: PHP 0.00")) {
+        JOptionPane.showMessageDialog(this, "Palihog isulod ang saktong Start ug End Date!");
+        return;
     }
 
+    main.Session sess = main.Session.getInstance();
+    int userId = sess.getId();
+    
+    // 2. Formatting total value
+    String totalValue = lbl_total.getText().replace("Total: PHP ", "").trim();
+
+    // 3. SQL INSERT
+    String sql = String.format(
+        "INSERT INTO tbl_rentals (u_id, car_id, start_date, end_date, total_fee, r_status) " +
+        "VALUES (%d, %d, '%s', '%s', '%s', 'Pending')",
+        userId, selectedCarId, txt_start.getText().trim(), txt_end.getText().trim(), totalValue
+    );
+
+    // 4. Execution (Assuming addData is void)
+    cfg.addData(sql);
+    
+    // 5. Update car status
+    cfg.updateData("UPDATE tbl_cars SET status = 'Rented' WHERE car_id = " + selectedCarId);
+    
+    JOptionPane.showMessageDialog(this, "Booking Requested Successfully!");
+    
+    // 6. Navigation
+    new userbookacar().setVisible(true);
+    this.dispose();
+
+} catch (Exception e) {
+    JOptionPane.showMessageDialog(this, "Error saving booking: " + e.getMessage());
+}
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
@@ -311,9 +328,29 @@ private void calculateTotal() {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-       
+   main.Session sess = main.Session.getInstance();
+    
+    if (sess.getEmail() == null) {
+        JOptionPane.showMessageDialog(this, "Please log in first!");
+        new main.Login().setVisible(true);
+        this.dispose();
+        return;
+    }
+
+    // Siguroha nga ang role dili null sa dili pa i-check
+    String userRole = (sess.getU_role() != null) ? sess.getU_role().trim() : "";
+    
+    if (userRole.equalsIgnoreCase("Admin")) {
+         JOptionPane.showMessageDialog(this, "Admins cannot book cars.");
+         this.dispose();
+    }
         // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
+
+    private void txt_endKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txt_endKeyReleased
+        computeTotal();
+// TODO add your handling code here:
+    }//GEN-LAST:event_txt_endKeyReleased
 
     /**
      * @param args the command line arguments
@@ -367,8 +404,8 @@ private void calculateTotal() {
     private javax.swing.JLabel lbl_image;
     private javax.swing.JLabel lbl_start;
     private javax.swing.JLabel lbl_total;
-    private javax.swing.JTextField txt_days;
-    private javax.swing.JTextField txtdate;
+    private javax.swing.JTextField txt_end;
+    private javax.swing.JTextField txt_start;
     // End of variables declaration//GEN-END:variables
 
 }

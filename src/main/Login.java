@@ -152,31 +152,43 @@ public boolean isEmailComplete(String email) {
         return;
     }
 
-    // 2. Email Format Check (@ and .com)
+    // 2. Email Format Check
     if (!isEmailComplete(email)) {
         JOptionPane.showMessageDialog(this, "Invalid Email Format!\nExample: user@gmail.com");
         jTextField1.requestFocus();
-        return; // Dili na mopadayon sa DB query kon mali ang email
+        return;
     }
 
     // 3. Hash password and DB Query
     String hashedPass = config.hashPassword(password);
     config db = new config();
 
-    String sql = "SELECT u_id, name, email, u_status, u_role FROM tbl_user WHERE email = ? AND password = ?";
+    // GI-UPDATE: Gi-apil ang 'phone' ug 'image_path' sa query
+    String sql = "SELECT u_id, name, email, phone, u_status, u_role, image_path FROM tbl_user WHERE email = ? AND password = ?";
     ResultSet rs = db.getData(sql, email, hashedPass);
 
     try {
         if (rs.next()) {
-            // I-SET ANG SESSION DATA
+            String status = rs.getString("u_status");
+            String role = rs.getString("u_role");
+
+            // CHECK KON "Approve" BA ANG STATUS
+            if (!status.equalsIgnoreCase("Approve") && !role.equalsIgnoreCase("Admin")) {
+                JOptionPane.showMessageDialog(this, "Your account is still PENDING for approval.\nPlease contact the administrator.", "Login Locked", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // KON APPROVE NA O ADMIN, I-SET ANG SESSION DATA
             Session sess = Session.getInstance();
             sess.setId(rs.getInt("u_id")); 
             sess.setName(rs.getString("name"));
             sess.setEmail(rs.getString("email"));
-            sess.setU_status(rs.getString("u_status"));
-            sess.setU_role(rs.getString("u_role"));
+            sess.setU_status(status);
+            sess.setU_role(role);
             
-            String role = rs.getString("u_role");
+            // KINI ANG IMPORTANTE: I-save ang phone ug image sa session
+            sess.setPhone(rs.getString("phone")); 
+            sess.setProfileImage(rs.getString("image_path"));
             
             if (role.equalsIgnoreCase("Admin")) {
                 JOptionPane.showMessageDialog(this, "Login Success! Welcome Admin.");

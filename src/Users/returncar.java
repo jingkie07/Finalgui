@@ -25,30 +25,20 @@ config cfg = new config();
     }
          
          
+
 public void loadTable() {
-        Session sess = Session.getInstance();
-        int userId = sess.getId();
-        
-        // SQL: Mokuha sa data gikan sa rentals ug cars. 
-        // Ipakita lang ang 'Approved' kay mao ra nay pwede i-uli.
-        String sql = "SELECT r.r_id AS 'Booking ID', c.car_name AS 'Car Name', r.start_date AS 'Date Rented', r.r_status AS 'Status', c.car_id "
-                   + "FROM tbl_rentals r "
-                   + "JOIN tbl_cars c ON r.car_id = c.car_id "
-                   + "WHERE r.u_id = '" + userId + "' AND r.r_status = 'Approved'";
-        
-        cfg.displayData(sql, tbl_user_return);
-        
-        // I-hide ang car_id (Index 4) para dili makit-an sa user pero magamit nato sa code
-        if (tbl_user_return.getColumnCount() > 4) {
-            tbl_user_return.getColumnModel().getColumn(4).setMinWidth(0);
-            tbl_user_return.getColumnModel().getColumn(4).setMaxWidth(0);
-            tbl_user_return.getColumnModel().getColumn(4).setPreferredWidth(0);
-        }
+    main.Session sess = main.Session.getInstance();
+    int userId = sess.getId(); 
     
-
-  
+    // SQL: Ipakita lang ang 'Approved' (kadtong naa pa sa kamot sa user)
+    // Dili nato ipakita ang 'Pending Return' o 'Returned' na
+    String sql = "SELECT r.r_id AS 'Booking ID', c.car_name AS 'Car Name', r.start_date AS 'Date Rented', r.r_status AS 'Status' "
+               + "FROM tbl_rentals r "
+               + "JOIN tbl_cars c ON r.car_id = c.car_id "
+               + "WHERE r.u_id = '" + userId + "' AND r.r_status = 'Approved'"; 
+               
+    cfg.displayData(sql, tbl_user_return);
 }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -62,12 +52,18 @@ public void loadTable() {
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
+        jPanel4 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tbl_user_return = new javax.swing.JTable();
         btn_submit_return = new javax.swing.JButton();
         btn_back = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                formWindowActivated(evt);
+            }
+        });
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -96,6 +92,9 @@ public void loadTable() {
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 120, 360));
 
+        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
         tbl_user_return.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -106,7 +105,7 @@ public void loadTable() {
         ));
         jScrollPane1.setViewportView(tbl_user_return);
 
-        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 140, -1, 280));
+        jPanel4.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 40, -1, 280));
 
         btn_submit_return.setBackground(new java.awt.Color(255, 204, 153));
         btn_submit_return.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -116,7 +115,7 @@ public void loadTable() {
                 btn_submit_returnActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_submit_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 210, 90, 40));
+        jPanel4.add(btn_submit_return, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 90, 90, 40));
 
         btn_back.setBackground(new java.awt.Color(255, 204, 153));
         btn_back.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -126,7 +125,9 @@ public void loadTable() {
                 btn_backActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 300, 90, 40));
+        jPanel4.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 190, 90, 40));
+
+        jPanel1.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 100, 790, 360));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 460));
 
@@ -141,25 +142,40 @@ public void loadTable() {
     }//GEN-LAST:event_btn_backActionPerformed
 
     private void btn_submit_returnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_submit_returnActionPerformed
-        int row = tbl_user_return.getSelectedRow();
+       int row = tbl_user_return.getSelectedRow();
     
-    // Sa sulod sa imong btn_submit_returnActionPerformed
-try {
-    String rentalID = tbl_user_return.getValueAt(row, 0).toString();
-    String sql = "UPDATE tbl_rentals SET r_status = 'Pending Return' WHERE r_id = '" + rentalID + "'";
-    
-    // Tawgon ang updateData (siguroha nga naa kini sa imong config)
-    cfg.updateData(sql); 
-    
-    JOptionPane.showMessageDialog(this, "Return Request Sent!");
-    loadTable();
-} catch (Exception e) {
-    System.out.println("Error: " + e.getMessage());
-}
-    
+    if (row < 0) {
+        JOptionPane.showMessageDialog(this, "Please select a booking to return!");
+        return;
+    }
+
+    try {
+        String rentalID = tbl_user_return.getValueAt(row, 0).toString();
+        String sql = "UPDATE tbl_rentals SET r_status = 'Pending Return' WHERE r_id = '" + rentalID + "'";
+        
+        cfg.updateData(sql); 
+        
+        JOptionPane.showMessageDialog(this, "Return Request Sent! Please wait for Admin approval.");
+        loadTable(); // Para mawala na siya sa listahan kay 'Pending Return' naman ang status
+    } catch (Exception e) {
+        System.out.println("Error: " + e.getMessage());
+    }    
     
 // TODO add your handling code here:
     }//GEN-LAST:event_btn_submit_returnActionPerformed
+
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+     // 1. Susiha ang Session
+    main.Session sess = main.Session.getInstance();
+    
+    // 2. Kon wala naka-login, i-itsa sa Login page
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Please log in first to process car returns!", "Access Denied", javax.swing.JOptionPane.ERROR_MESSAGE);
+        new main.Login().setVisible(true);
+        this.dispose();
+    }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formWindowActivated
 
     /**
      * @param args the command line arguments
@@ -203,6 +219,7 @@ try {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tbl_user_return;
     // End of variables declaration//GEN-END:variables

@@ -35,11 +35,33 @@ public class Userdashboard extends javax.swing.JFrame {
         // 1. KANI ANG I-PUNO NIMO PARA SA SECURITY
     
     }
-    private void styleButton(javax.swing.JButton btn) {
+  private void styleButton(javax.swing.JButton btn) {
     btn.setBorderPainted(false);
     btn.setContentAreaFilled(false);
     btn.setFocusPainted(false);
     btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+    btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 0));
+
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            // Imbis box, ang kolor lang sa text ang mausab
+            // Kani nga color kay "Deep Orange/Brown" para mo-pop sa Peach background
+            btn.setForeground(new java.awt.Color(204, 102, 0)); 
+            
+            // Optional: Himoon natong Bold ang text inig hover para naay feedback
+            btn.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 14));
+        }
+
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            // I-reset ang text color sa itom
+            btn.setForeground(java.awt.Color.BLACK);
+            // I-reset ang font sa normal style
+            btn.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 14));
+        }
+    });
 }
 public void displayUserStats() {
     config.config cfg = new config.config();
@@ -266,7 +288,23 @@ profileforuser profile = new profileforuser();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-      
+   main.Session sess = main.Session.getInstance();
+    
+    if (sess.getEmail() == null) {
+        JOptionPane.showMessageDialog(this, "Security Alert: Please log in first!");
+        new main.Login().setVisible(true);
+        this.dispose();
+        return;
+    }
+
+    // Siguruha nga dili null ang Role para dili mo-crash sa equalsIgnoreCase
+    String role = (sess.getU_role() != null) ? sess.getU_role().trim() : "";
+    
+    if (role.equalsIgnoreCase("Admin")) {
+        new Admin.Admindashboard().setVisible(true);
+        this.dispose();
+    
+        }
 // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
 

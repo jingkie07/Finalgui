@@ -31,11 +31,11 @@ public void displayRentals() {
                + "r.start_date AS 'Start Date', "
                + "r.end_date AS 'End Date', "
                + "r.total_fee AS 'Total Fee', "
-               + "r.r_status AS 'Status' "
+               + "r.r_status AS 'Status', "
+               + "r.car_id " // KINI ANG IMPORTANTE
                + "FROM tbl_rentals r "
                + "LEFT JOIN tbl_user u ON r.u_id = u.u_id "
-                   + "LEFT JOIN tbl_cars c ON r.car_id = c.car_id";
-    
+               + "LEFT JOIN tbl_cars c ON r.car_id = c.car_id";
     cfg.displayData(sql, tbl_rentals_admin);
 }
     /**
@@ -167,59 +167,35 @@ public void displayRentals() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-  int rowIndex = tbl_rentals_admin.getSelectedRow();
-
-    if (rowIndex < 0) {
-        JOptionPane.showMessageDialog(this, "Please select a booking first!");
-    } else {
-        // 1. Get Data from the Table Row
-        String id = tbl_rentals_admin.getValueAt(rowIndex, 0).toString();
-        String customer = tbl_rentals_admin.getValueAt(rowIndex, 1).toString();
-        String car = tbl_rentals_admin.getValueAt(rowIndex, 2).toString();
-        String total = tbl_rentals_admin.getValueAt(rowIndex, 5).toString();
-        
-        config cfg = new config();
-        
-        // 2. Update Database to 'Approved'
-        String sql = "UPDATE tbl_rentals SET r_status = 'Approved' WHERE r_id = '" + id + "'";
-        cfg.executeSQL(sql);
-        
-        // 3. GENERATE THE "EHEHEH" RECEIPT
-        String dateNow = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date());
-        
-        String receipt = 
-              "==========================================\n"
-            + "       OFFICIAL RENTAL RECEIPT            \n"
-            + "==========================================\n"
-            + " Receipt No  : #RENT-" + id + "\n"
-            + " Date Issued : " + dateNow + "\n"
-            + " Customer    : " + customer + "\n"
-            + "------------------------------------------\n"
-            + " Car Model   : " + car + "\n"
-            + " Total Fee   : PHP " + total + "\n"
-            + "------------------------------------------\n"
-            + " STATUS      : OFFICIALLY APPROVED        \n"
-            + "==========================================\n"
-            + "   Drive safe! Proof of rent verified.    \n"
-            + "       Thank you for choosing us!         \n"
-            + "==========================================";
-
-        // 4. Create the Popup with Monospaced font for alignment
-        javax.swing.JTextArea receiptArea = new javax.swing.JTextArea(receipt);
-        receiptArea.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
-        receiptArea.setEditable(false);
-        receiptArea.setBackground(new java.awt.Color(255, 255, 255)); // White paper look
-        
-        // Wrap it in a scroll pane just in case
-        javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(receiptArea);
-        
-        JOptionPane.showMessageDialog(this, scroll, "Booking Approved & Receipt Issued", JOptionPane.INFORMATION_MESSAGE);
-        
-        // 5. Refresh Table
-        displayRentals(); 
+ // 1. Gamita ang saktong table name: tbl_rentals_admin
+    int row = tbl_rentals_admin.getSelectedRow(); 
+    if (row < 0) {
+        JOptionPane.showMessageDialog(this, "Please select a booking to approve!");
+        return; 
     }
 
+    config cfg = new config();
 
+    try {
+        // 2. Kuhaa ang IDs (Index 0 para sa Rental ID, Index 7 para sa Car ID)
+        String r_id = tbl_rentals_admin.getValueAt(row, 0).toString();
+        String c_id = tbl_rentals_admin.getValueAt(row, 7).toString();
+
+        // 3. Update Rental Status
+        String sqlRental = "UPDATE tbl_rentals SET r_status = 'Approved' WHERE r_id = '" + r_id + "'";
+        cfg.updateData(sqlRental);
+
+        // 4. Update Car Status (Himoong 'Rented' o 'Not Available')
+        String sqlCar = "UPDATE tbl_cars SET status = 'Not Available' WHERE car_id = '" + c_id + "'";
+        cfg.updateData(sqlCar);
+
+        JOptionPane.showMessageDialog(this, "Booking Approved! The car is now marked as Rented.");
+        
+        displayRentals(); // Refresh ang table
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+    }
 // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 

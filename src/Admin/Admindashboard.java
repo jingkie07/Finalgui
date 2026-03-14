@@ -28,12 +28,33 @@ config.config cfg = new config.config();
     styleButton(jButton8);
     styleButton(jButton6);
     styleButton(jButton5);// KANI DAPAT NAA NI!
+
     }
-    private void styleButton(javax.swing.JButton btn) {
-    btn.setBorderPainted(false);      // Removes the border
-    btn.setContentAreaFilled(false);   // Makes the background transparent
-    btn.setFocusPainted(false);        // Removes the annoying dotted line when clicked
-    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR)); // Makes it look clickable
+  private void styleButton(javax.swing.JButton btn) {
+    btn.setBorderPainted(false);
+    btn.setContentAreaFilled(false); 
+    btn.setFocusPainted(false);
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+    btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 0));
+
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            // Imbis background, ang Color sa Text (Foreground) lang ang atong i-light
+            // Kani nga color kay "Golden/Light Peach" nga text
+            btn.setForeground(new java.awt.Color(255, 102, 0)); 
+            
+            // Pwede sab nimo i-bold gamay ang font inig hover para klaro
+            btn.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 15));
+        }
+
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            btn.setForeground(java.awt.Color.BLACK); 
+            btn.setFont(new java.awt.Font("Times New Roman", java.awt.Font.BOLD, 14));
+        }
+    });
 }
 public void displayDashboardStats() {
     config.config cfg = new config.config();
@@ -71,17 +92,18 @@ public void displayDashboardStats() {
         jButton6 = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        card_users = new javax.swing.JPanel();
-        lbl_total = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        card_pending = new javax.swing.JPanel();
-        lbl_pending = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        jPanel5 = new javax.swing.JPanel();
         card_earnings = new javax.swing.JPanel();
         lbl_earnings = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
+        card_pending = new javax.swing.JPanel();
+        lbl_pending = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        card_users = new javax.swing.JPanel();
+        lbl_total = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -110,7 +132,7 @@ public void displayDashboardStats() {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 120, 40));
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 120, 40));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -120,7 +142,7 @@ public void displayDashboardStats() {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 60, 120, 40));
+        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 60, 120, 40));
 
         jButton3.setBackground(new java.awt.Color(255, 204, 153));
         jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -130,7 +152,7 @@ public void displayDashboardStats() {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 110, 120, 40));
+        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 120, 40));
 
         jButton4.setBackground(new java.awt.Color(255, 204, 153));
         jButton4.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -140,7 +162,7 @@ public void displayDashboardStats() {
                 jButton4ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 160, 120, 40));
+        jPanel1.add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 120, 40));
 
         jButton8.setBackground(new java.awt.Color(255, 204, 153));
         jButton8.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -150,7 +172,7 @@ public void displayDashboardStats() {
                 jButton8ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton8, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 210, 120, 40));
+        jPanel1.add(jButton8, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 210, 120, 40));
 
         jButton5.setBackground(new java.awt.Color(255, 204, 153));
         jButton5.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -160,7 +182,7 @@ public void displayDashboardStats() {
                 jButton5ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 320, 120, 40));
+        jPanel1.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 320, 120, 40));
 
         jButton6.setBackground(new java.awt.Color(255, 204, 153));
         jButton6.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -170,7 +192,7 @@ public void displayDashboardStats() {
                 jButton6ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 260, 120, 40));
+        jPanel1.add(jButton6, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 260, 120, 40));
 
         jPanel2.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 90, 150, 380));
 
@@ -183,27 +205,8 @@ public void displayDashboardStats() {
 
         jPanel2.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 90));
 
-        card_users.setBackground(new java.awt.Color(153, 255, 255));
-        card_users.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        lbl_total.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        card_users.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 110, 70, 50));
-
-        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/total users.png"))); // NOI18N
-        card_users.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 30, 110, 90));
-
-        jPanel2.add(card_users, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 210, 200, 170));
-
-        card_pending.setBackground(new java.awt.Color(255, 51, 51));
-        card_pending.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        lbl_pending.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        card_pending.add(lbl_pending, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 110, 110, 50));
-
-        jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pending.png"))); // NOI18N
-        card_pending.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 20, 100, 100));
-
-        jPanel2.add(card_pending, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 210, 230, 170));
+        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel5.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         card_earnings.setBackground(new java.awt.Color(153, 255, 153));
         card_earnings.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -214,19 +217,43 @@ public void displayDashboardStats() {
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/total.png"))); // NOI18N
         card_earnings.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 10, 100, 110));
 
-        jPanel2.add(card_earnings, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 210, 230, 170));
+        jPanel5.add(card_earnings, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 90, 230, -1));
 
-        jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel2.setText("TOTAL USERS");
-        jPanel2.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 170, -1, -1));
+        card_pending.setBackground(new java.awt.Color(255, 51, 51));
+        card_pending.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lbl_pending.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        card_pending.add(lbl_pending, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 110, 110, 50));
+
+        jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/pending.png"))); // NOI18N
+        card_pending.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 20, 100, 100));
+
+        jPanel5.add(card_pending, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 90, 230, 170));
+
+        card_users.setBackground(new java.awt.Color(153, 255, 255));
+        card_users.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lbl_total.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        card_users.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 110, 70, 50));
+
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/total users.png"))); // NOI18N
+        card_users.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 30, 110, 90));
+
+        jPanel5.add(card_users, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 90, 200, 170));
 
         jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel3.setText("PENDING BOOKINGS");
-        jPanel2.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 170, -1, -1));
+        jPanel5.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 50, -1, -1));
+
+        jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        jLabel2.setText("TOTAL USERS");
+        jPanel5.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 50, -1, -1));
 
         jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel4.setText("TOTAL EARNINGS");
-        jPanel2.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 170, -1, -1));
+        jPanel5.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 50, -1, 30));
+
+        jPanel2.add(jPanel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 90, 750, 380));
 
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -10, 910, 470));
 
@@ -362,6 +389,7 @@ this.dispose();// TODO add your handling code here:
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
     private javax.swing.JLabel lbl_earnings;
     private javax.swing.JLabel lbl_pending;
     private javax.swing.JLabel lbl_total;

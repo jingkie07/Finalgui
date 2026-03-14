@@ -22,8 +22,8 @@ import javax.swing.JOptionPane;
  * @author Jingkie
  */
 public class editcar extends javax.swing.JFrame {
-    public String carID; // This will hold the ID in the background
-
+    public String carID; // Importante para sa WHERE clause sa SQL
+    String selectedImagePath;
     /**
      * Creates new form editcar
      */
@@ -31,28 +31,29 @@ public class editcar extends javax.swing.JFrame {
         initComponents();
     }
 // Make sure it has 6 parameters now
+
 public void setCarData(String id, String name, String category, String price, String status, String path) {
     this.carID = id; 
+    this.selectedImagePath = path; 
+    
     txtCarName.setText(name);
-    jComboBox1.setSelectedItem(category); 
-    
-    jTextField3.setText(price);
-    
-    // Updated to use the new Combo Box
+    comboCategory.setSelectedItem(category); 
+    txtPrice.setText(price);
     comboStatus.setSelectedItem(status); 
     
-    txtImagePath.setText(path);
-    
     if (path != null && !path.isEmpty()) {
-        try {
+        File f = new File(path);
+        if (f.exists()) {
             ImageIcon icon = new ImageIcon(path);
-            Image img = icon.getImage().getScaledInstance(lblImage.getWidth(), lblImage.getHeight(), Image.SCALE_SMOOTH);
+            // I-force ang size (230x140) aron sigurado nga mo-display
+            Image img = icon.getImage().getScaledInstance(230, 140, Image.SCALE_SMOOTH);
             lblImage.setIcon(new ImageIcon(img));
-        } catch (Exception e) {
+            lblImage.setText(""); 
+        } else {
             lblImage.setIcon(null);
+            lblImage.setText("Image not found");
         }
     }
-
 }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -67,19 +68,19 @@ public void setCarData(String id, String name, String category, String price, St
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
         txtCarName = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
+        txtPrice = new javax.swing.JTextField();
+        comboCategory = new javax.swing.JComboBox<>();
+        comboStatus = new javax.swing.JComboBox<>();
+        lblImage = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
+        btnUpdate = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        lblImage = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        txtImagePath = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jLabel2 = new javax.swing.JLabel();
-        comboStatus = new javax.swing.JComboBox<>();
+        jLabel6 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -101,34 +102,23 @@ public void setCarData(String id, String name, String category, String price, St
 
         jPanel3.setBackground(new java.awt.Color(255, 204, 153));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        jPanel3.add(txtCarName, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 40, 170, 40));
 
-        jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel3.setText("Name:");
-        jPanel3.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 70, -1, 30));
-
-        txtCarName.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(txtCarName, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 70, 190, 30));
-
-        jTextField3.setBackground(new java.awt.Color(255, 204, 153));
-        jTextField3.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField3ActionPerformed(evt);
+        txtPrice.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                txtPriceKeyTyped(evt);
             }
         });
-        jPanel3.add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 160, 190, 30));
+        jPanel3.add(txtPrice, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 120, 170, 40));
 
-        jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel4.setText("Price:");
-        jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, -1, 40));
+        comboCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sedan,", "SUV", "Van", " Economy" }));
+        jPanel3.add(comboCategory, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 200, 170, 40));
 
-        jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel5.setText("Status:");
-        jPanel3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 60, -1, 40));
-        jPanel3.add(lblImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 150, 170, 130));
+        comboStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Available", "Rented" }));
+        jPanel3.add(comboStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 270, 170, 40));
 
-        jLabel7.setFont(new java.awt.Font("Trebuchet MS", 1, 18)); // NOI18N
-        jLabel7.setText("Image:");
-        jPanel3.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 150, -1, -1));
+        lblImage.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jPanel3.add(lblImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 50, 230, 140));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -138,30 +128,47 @@ public void setCarData(String id, String name, String category, String price, St
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 240, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 210, -1, -1));
 
-        txtImagePath.setBackground(new java.awt.Color(255, 204, 153));
-        jPanel3.add(txtImagePath, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 160, 10, -1));
-
-        jButton2.setBackground(new java.awt.Color(255, 204, 153));
-        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jButton2.setText("Update");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        btnUpdate.setBackground(new java.awt.Color(255, 204, 153));
+        btnUpdate.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnUpdate.setText("Update");
+        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                btnUpdateActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 280, -1, -1));
+        jPanel3.add(btnUpdate, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 280, -1, -1));
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sedan", "SUV", "Van", "Economy", " " }));
-        jPanel3.add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 250, 190, 30));
+        btnBack.setBackground(new java.awt.Color(255, 204, 153));
+        btnBack.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        btnBack.setText("Back");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBackActionPerformed(evt);
+            }
+        });
+        jPanel3.add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 280, 70, -1));
 
-        jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jLabel2.setText("Category:");
-        jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 250, -1, -1));
+        jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jLabel2.setText("Name");
+        jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 40, -1, 40));
 
-        comboStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Available", "Rented" }));
-        jPanel3.add(comboStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 60, 180, 40));
+        jLabel3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jLabel3.setText("Price");
+        jPanel3.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 120, -1, 40));
+
+        jLabel4.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jLabel4.setText("Type");
+        jPanel3.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 200, -1, 40));
+
+        jLabel5.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jLabel5.setText("Status");
+        jPanel3.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 270, -1, 40));
+
+        jLabel6.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jLabel6.setText("Image");
+        jPanel3.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 30, -1, -1));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 110, 910, 350));
 
@@ -177,73 +184,107 @@ public void setCarData(String id, String name, String category, String price, St
         );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        JFileChooser chooser = new JFileChooser();
-    chooser.showOpenDialog(null);
-    File f = chooser.getSelectedFile();
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+      // 1. Tawgon ang Session instance
+    main.Session sess = main.Session.getInstance();
     
-    if (f != null) {
-        String filename = f.getAbsolutePath();
-        txtImagePath.setText(filename);
+    // 2. Susiha kon naay email (pasabot naka-login)
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
         
-        // Load and Scale the image to fit lblImage
-        ImageIcon icon = new ImageIcon(filename);
-        Image img = icon.getImage().getScaledInstance(lblImage.getWidth(), lblImage.getHeight(), Image.SCALE_SMOOTH);
-        lblImage.setIcon(new ImageIcon(img));
+        // 3. Security popup
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Please log in first!", "Access Denied", javax.swing.JOptionPane.ERROR_MESSAGE);
+        
+        // 4. I-redirect sa Login page
+        new main.Login().setVisible(true);
+        
+        // 5. I-close kining edit window
+        this.dispose();
+    } else {
+        // 6. Siguraduha nga Admin ra ang naay katungod mo-edit sa sakyanan
+        if (!sess.getU_role().trim().equalsIgnoreCase("Admin")) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Admin Access Only!");
+            new main.Login().setVisible(true);
+            this.dispose();
+        }
     }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formWindowActivated
 
-// TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
-
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-    String id = this.carID; 
-    String name = txtCarName.getText();
-    String price = jTextField3.getText();
-    
-    // Get status from the Combo Box instead of a Text Field
-    String status = comboStatus.getSelectedItem().toString(); 
-    
-    String path = txtImagePath.getText();
-
-    if (id == null || id.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Error: No Car ID found!");
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+     // 1. Check kon naay blangko
+    if (txtCarName.getText().trim().isEmpty() || txtPrice.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Palihug ayaw biyai nga blangko ang Name ug Price!");
         return;
     }
 
-    String sql = "UPDATE tbl_cars SET car_name=?, price_perday=?, status=?, image_path=? WHERE car_id=?";
+    String sql = "UPDATE tbl_cars SET car_name=?, car_type=?, price_perday=?, status=?, image_path=? WHERE car_id=?";
 
     try (Connection conn = DriverManager.getConnection("jdbc:sqlite:users.db");
          PreparedStatement pstmt = conn.prepareStatement(sql)) {
         
-        pstmt.setString(1, name);
-        pstmt.setString(2, price);
-        pstmt.setString(3, status);
-        pstmt.setString(4, path);
-        pstmt.setString(5, id); 
+        pstmt.setString(1, txtCarName.getText().trim());
+        pstmt.setString(2, comboCategory.getSelectedItem().toString());
+        
+        // 2. Safe conversion sa Price
+        try {
+            int price = Integer.parseInt(txtPrice.getText().trim());
+            pstmt.setInt(3, price);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Ang Price kinahanglan numero lamang!");
+            return;
+        }
+        
+        pstmt.setString(4, comboStatus.getSelectedItem().toString());
+        pstmt.setString(5, selectedImagePath);
+        pstmt.setString(6, carID); 
         
         int rows = pstmt.executeUpdate();
         if (rows > 0) {
-            JOptionPane.showMessageDialog(this, "Car updated successfully!");
-            new carmanagement().setVisible(true);
-            this.dispose();
+            JOptionPane.showMessageDialog(this, "Car Updated Successfully!");
+            new carmanagement().setVisible(true); // Refresh balik sa listahan
+            this.dispose(); 
         }
-        
     } catch (SQLException ex) {
-        JOptionPane.showMessageDialog(this, "SQL Error: " + ex.getMessage());
+        JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage());
     }
 // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_btnUpdateActionPerformed
 
-    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-      
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+     JFileChooser chooser = new JFileChooser();
+    chooser.showOpenDialog(null);
+    File f = chooser.getSelectedFile();
+    
+    if (f != null) {
+        // I-save ang path sa atong global variable
+        this.selectedImagePath = f.getAbsolutePath(); 
+        
+        // I-display dayon ang picture sa lblImage
+        ImageIcon icon = new ImageIcon(selectedImagePath);
+        Image img = icon.getImage().getScaledInstance(lblImage.getWidth(), lblImage.getHeight(), Image.SCALE_SMOOTH);
+        lblImage.setIcon(new ImageIcon(img));
+        lblImage.setText(""); // Tangtangon ang label text
+    }
         // TODO add your handling code here:
-    }//GEN-LAST:event_formWindowActivated
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+           new Admindashboard().setVisible(true);
+    this.dispose();// TODO add your handling code here:
+// TODO add your handling code here:
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private void txtPriceKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPriceKeyTyped
+       char c = evt.getKeyChar();
+    // Kon dili numero ang gi-type, dili kini dawaton sa text field
+    if (!Character.isDigit(c)) {
+        evt.consume();
+    }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPriceKeyTyped
 
     /**
      * @param args the command line arguments
@@ -281,22 +322,22 @@ public void setCarData(String id, String name, String category, String price, St
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnUpdate;
+    private javax.swing.JComboBox<String> comboCategory;
     private javax.swing.JComboBox<String> comboStatus;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JTextField jTextField3;
     private javax.swing.JLabel lblImage;
     private javax.swing.JTextField txtCarName;
-    private javax.swing.JTextField txtImagePath;
+    private javax.swing.JTextField txtPrice;
     // End of variables declaration//GEN-END:variables
 }

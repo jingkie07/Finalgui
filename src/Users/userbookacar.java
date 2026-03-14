@@ -5,23 +5,25 @@
  */
 package Users;
 
+import config.config;
 import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author Jingkie
  */
 public class userbookacar extends javax.swing.JFrame {
-
+config cfg = new config();
     /**
      * Creates new form userbookacar
      */
     public userbookacar() {
         initComponents();
         loadCarTable(); 
-        designSidebarButton(jButton2);
+        
     }
     private void designSidebarButton(javax.swing.JButton btn) {
     btn.setBorderPainted(false);
@@ -33,20 +35,27 @@ public class userbookacar extends javax.swing.JFrame {
     btn.setOpaque(false); 
 }
 public void loadCarTable() {
-    config.config cfg = new config.config();
-    // Updated SQL: car_id(0), car_name(1), car type(2), price_perday(3), status(4), image_path(5)
-    String sql = "SELECT car_id, car_name, `car type`, price_perday, status, image_path FROM tbl_cars WHERE status = 'Available'";
-    cfg.displayData(sql, carTable); 
-    
-    // Hide ID (Column 0)
-    carTable.getColumnModel().getColumn(0).setMinWidth(0);
-    carTable.getColumnModel().getColumn(0).setMaxWidth(0);
-    carTable.getColumnModel().getColumn(0).setWidth(0);
+    String selected = (cb_category.getSelectedItem() == null) ? "All" : cb_category.getSelectedItem().toString();
+    String sql;
 
-    // Hide Image Path (NOW Column 5)
-    carTable.getColumnModel().getColumn(5).setMinWidth(0);
-    carTable.getColumnModel().getColumn(5).setMaxWidth(0);
-    carTable.getColumnModel().getColumn(5).setWidth(0);
+    if (selected.equals("All")) {
+        sql = "SELECT car_id, car_name, car_type, price_perday, status, image_path FROM tbl_cars WHERE status = 'Available'";
+    } else {
+        sql = "SELECT car_id, car_name, car_type, price_perday, status, image_path FROM tbl_cars WHERE status = 'Available' AND car_type = '" + selected + "'";
+    }
+    
+    try {
+        cfg.displayData(sql, car_table);
+        
+        // I-hide ang image_path column (index 5) para dili samok sa table
+        if (car_table.getColumnCount() > 5) {
+            car_table.getColumnModel().getColumn(5).setMinWidth(0);
+            car_table.getColumnModel().getColumn(5).setMaxWidth(0);
+            car_table.getColumnModel().getColumn(5).setPreferredWidth(0);
+        }
+    } catch (Exception e) {
+        System.out.println("Error: " + e.getMessage());
+    }
 }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -59,34 +68,29 @@ public void loadCarTable() {
 
         tbn_rent = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jButton2 = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        carTable = new javax.swing.JTable();
+        car_table = new javax.swing.JTable();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        carImage = new javax.swing.JLabel();
+        image_label = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        cb_category = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                formWindowActivated(evt);
+            }
+        });
 
         tbn_rent.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel2.setBackground(new java.awt.Color(255, 204, 153));
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        jButton2.setBackground(new java.awt.Color(255, 204, 153));
-        jButton2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jButton2.setText("Back");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
-            }
-        });
-        jPanel2.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 90, -1, -1));
-
         tbn_rent.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 130, 390));
 
-        carTable.setModel(new javax.swing.table.DefaultTableModel(
+        car_table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
@@ -94,14 +98,14 @@ public void loadCarTable() {
 
             }
         ));
-        carTable.addMouseListener(new java.awt.event.MouseAdapter() {
+        car_table.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                carTableMouseClicked(evt);
+                car_tableMouseClicked(evt);
             }
         });
-        jScrollPane1.setViewportView(carTable);
+        jScrollPane1.setViewportView(car_table);
 
-        tbn_rent.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 140, 410, 290));
+        tbn_rent.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 160, 410, 290));
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 204));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -111,7 +115,7 @@ public void loadCarTable() {
         jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 30, -1, -1));
 
         tbn_rent.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 890, 100));
-        tbn_rent.add(carImage, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 160, 250, 240));
+        tbn_rent.add(image_label, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 160, 250, 240));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -121,7 +125,25 @@ public void loadCarTable() {
                 jButton1ActionPerformed(evt);
             }
         });
-        tbn_rent.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(720, 440, -1, 30));
+        tbn_rent.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(770, 440, -1, 30));
+
+        jButton3.setBackground(new java.awt.Color(255, 204, 153));
+        jButton3.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton3.setText("Back");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+        tbn_rent.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 440, -1, 30));
+
+        cb_category.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Sedan", "SUV", "Van", "Economy" }));
+        cb_category.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cb_categoryActionPerformed(evt);
+            }
+        });
+        tbn_rent.add(cb_category, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 120, 120, 30));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -138,44 +160,40 @@ public void loadCarTable() {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void carTableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_carTableMouseClicked
-       int row = carTable.getSelectedRow();
+    private void car_tableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_car_tableMouseClicked
+   int row = car_table.getSelectedRow();
     if (row != -1) {
-        // Image path is now at index 5
-        Object pathObj = carTable.getValueAt(row, 5);
-        if (pathObj != null) {
-            String imagePath = pathObj.toString();
-            try {
-                ImageIcon icon = new ImageIcon(imagePath);
-                Image img = icon.getImage().getScaledInstance(carImage.getWidth(), carImage.getHeight(), Image.SCALE_SMOOTH);
-                carImage.setIcon(new ImageIcon(img));
-            } catch (Exception e) {
-                carImage.setIcon(null);
+        try {
+            // Siguroa nga sakto ang index sa imong image_path (Index 5)
+            String path = car_table.getValueAt(row, 5).toString();
+            
+            if (path != null && !path.isEmpty()) {
+                ImageIcon icon = new ImageIcon(path);
+                // I-scale ang image para mo-fit sa JLabel size
+                Image img = icon.getImage().getScaledInstance(image_label.getWidth(), image_label.getHeight(), Image.SCALE_SMOOTH);
+                image_label.setIcon(new ImageIcon(img));
             }
+        } catch (Exception e) {
+            image_label.setIcon(null);
+            image_label.setText("No Image Available");
         }
     }
-    
-    if (evt.getClickCount() == 2) { 
-        jButton1ActionPerformed(null); 
-    }
-    
-
 // TODO add your handling code here:
-    }//GEN-LAST:event_carTableMouseClicked
+    }//GEN-LAST:event_car_tableMouseClicked
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-   int row = carTable.getSelectedRow();
+   int row = car_table.getSelectedRow();
     if (row < 0) {
         JOptionPane.showMessageDialog(this, "Please select a car first!");
         return;
     }
 
     try {
-        String id = carTable.getValueAt(row, 0).toString(); 
-        String name = carTable.getValueAt(row, 1).toString();
+        String id = car_table.getValueAt(row, 0).toString(); 
+        String name = car_table.getValueAt(row, 1).toString();
         // Index 2 is Category, Index 3 is Price
-        String price = carTable.getValueAt(row, 3).toString(); 
-        String path = carTable.getValueAt(row, 5).toString();
+        String price = car_table.getValueAt(row, 3).toString(); 
+        String path = car_table.getValueAt(row, 5).toString();
 
         bookingDetails bd = new bookingDetails(Integer.parseInt(id), name, price, path);
         bd.setVisible(true);
@@ -188,11 +206,31 @@ public void loadCarTable() {
 // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-         new Userdashboard().setVisible(true); // Open Admin Dashboard
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+     main.Session sess = main.Session.getInstance();
+    
+    // I-load lang gihapon ang table para naay makita
+    loadCarTable();
+
+    // Kani ra nga part ang mo-check kon "intruder" ba ang nisulod
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Please log in first!");
+        new main.Login().setVisible(true);
+        this.dispose();
+    }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formWindowActivated
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+       new Userdashboard().setVisible(true); // Open Admin Dashboard
          this.dispose();// TODO add your handling code here:
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void cb_categoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_categoryActionPerformed
+        loadCarTable();
 // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_cb_categoryActionPerformed
 
     /**
      * @param args the command line arguments
@@ -230,10 +268,11 @@ public void loadCarTable() {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel carImage;
-    private javax.swing.JTable carTable;
+    private javax.swing.JTable car_table;
+    private javax.swing.JComboBox<String> cb_category;
+    private javax.swing.JLabel image_label;
     private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

@@ -47,6 +47,7 @@ config cfg = new config();
         jToggleButton1 = new javax.swing.JToggleButton();
         cbStatus = new javax.swing.JComboBox<>();
         cbRole = new javax.swing.JComboBox<>();
+        jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -119,7 +120,7 @@ config cfg = new config();
                 jToggleButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jToggleButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 290, -1, -1));
+        jPanel3.add(jToggleButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 290, -1, -1));
 
         cbStatus.setBackground(new java.awt.Color(255, 204, 153));
         cbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Approve", "Pending" }));
@@ -132,6 +133,16 @@ config cfg = new config();
 
         cbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin ", "Customer" }));
         jPanel3.add(cbRole, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 260, 180, 30));
+
+        jButton1.setBackground(new java.awt.Color(255, 204, 153));
+        jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        jButton1.setText("Back");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 290, -1, 30));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 
@@ -192,7 +203,29 @@ config cfg = new config();
     }//GEN-LAST:event_jToggleButton1ActionPerformed
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-                                             
+           // 1. Kuhaon ang instance sa Session
+    main.Session sess = main.Session.getInstance();
+    
+    // 2. I-check kon naay email sa session (kon wala, pasabot wala ni-login)
+    if (sess.getEmail() == null || sess.getEmail().isEmpty()) {
+        
+        // 3. Popup message para sa security alert
+        javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Please log in first!", "Access Denied", javax.swing.JOptionPane.ERROR_MESSAGE);
+        
+        // 4. Balik sa Login page
+        new main.Login().setVisible(true);
+        
+        // 5. I-close kining addcustomer window
+        this.dispose();
+    } else {
+        // EXTRA SECURITY: I-check kon Admin ba ang naggamit
+        // Kay ang addcustomer form para ra man gyud ni sa Admin side
+        if (!sess.getU_role().trim().equalsIgnoreCase("Admin")) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Security Alert: Admin access only!");
+            new main.Login().setVisible(true);
+            this.dispose();
+        }
+    }                                  
  
 // TODO add your handling code here:
     }//GEN-LAST:event_formWindowActivated
@@ -200,6 +233,13 @@ config cfg = new config();
     private void cbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbStatusActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cbStatusActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+         
+        new Admindashboard().setVisible(true);
+    this.dispose();// TODO add your handling code here:
+// TODO add your handling code here:
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -240,6 +280,7 @@ config cfg = new config();
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox<String> cbRole;
     private javax.swing.JComboBox<String> cbStatus;
+    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

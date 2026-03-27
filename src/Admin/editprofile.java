@@ -27,7 +27,43 @@ String selectedImagePath = "";
      */
     public editprofile() {
         initComponents();
-        displayCurrentUserData();
+      
+  
+    
+    // Listahan sa mga functional buttons
+    javax.swing.JButton[] actionButtons = {jButton1, jButton2, jButton3};
+
+    for (javax.swing.JButton btn : actionButtons) {
+        // Standard styling pareha sa uban
+        btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(true);
+        
+        // Hover Effects Logic
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                // Inig hover, mahimong mas hayag ang kolor
+                btn.setBackground(new java.awt.Color(255, 153, 51)); 
+                btn.setForeground(java.awt.Color.WHITE);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Inig gawas sa mouse, mobalik sa original nga light orange
+                btn.setBackground(new java.awt.Color(255, 204, 153));
+                btn.setForeground(java.awt.Color.BLACK);
+            }
+        });
+    
+
+    lblProfilePic.setBorder(javax.swing.BorderFactory.createDashedBorder(new java.awt.Color(153, 153, 153), 2, 2));
+    displayCurrentUserData();
+}
+        // Listahan sa mga functional buttons
+
+
+// Rounded Border logic para sa Profile Picture placeholder
+
     }
 private void displayCurrentUserData() {
     main.Session sess = main.Session.getInstance();
@@ -128,7 +164,7 @@ private void displayCurrentUserData() {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 390, 70, -1));
+        jPanel1.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 390, 70, 30));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -138,7 +174,7 @@ private void displayCurrentUserData() {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 390, -1, -1));
+        jPanel1.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 390, -1, 30));
         jPanel1.add(lblProfilePic, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 150, 220, 150));
 
         jButton3.setBackground(new java.awt.Color(255, 204, 153));
@@ -149,7 +185,7 @@ private void displayCurrentUserData() {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 320, -1, -1));
+        jPanel1.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 320, -1, 30));
 
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jLabel2.setText("Name:");

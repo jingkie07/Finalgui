@@ -29,6 +29,31 @@ public class editcar extends javax.swing.JFrame {
      */
     public editcar() {
         initComponents();
+        // Listahan sa mga interactive components
+javax.swing.JButton[] editButtons = {jButton1, btnUpdate, btnBack};
+
+for (javax.swing.JButton btn : editButtons) {
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setFocusPainted(false);
+    
+    // Custom Hover Effects
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            btn.setBackground(new java.awt.Color(255, 153, 51)); // Darker orange
+            btn.setForeground(java.awt.Color.WHITE);
+        }
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            btn.setBackground(new java.awt.Color(255, 204, 153)); // Default peach
+            btn.setForeground(java.awt.Color.BLACK);
+        }
+    });
+}
+
+// Visual Border para sa Image Preview area
+lblImage.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204), 1));
+lblImage.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
     }
 // Make sure it has 6 parameters now
 
@@ -128,7 +153,7 @@ public void setCarData(String id, String name, String category, String price, St
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 210, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 210, -1, 40));
 
         btnUpdate.setBackground(new java.awt.Color(255, 204, 153));
         btnUpdate.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -138,7 +163,7 @@ public void setCarData(String id, String name, String category, String price, St
                 btnUpdateActionPerformed(evt);
             }
         });
-        jPanel3.add(btnUpdate, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 280, -1, -1));
+        jPanel3.add(btnUpdate, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 280, -1, 40));
 
         btnBack.setBackground(new java.awt.Color(255, 204, 153));
         btnBack.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -148,7 +173,7 @@ public void setCarData(String id, String name, String category, String price, St
                 btnBackActionPerformed(evt);
             }
         });
-        jPanel3.add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 280, 70, -1));
+        jPanel3.add(btnBack, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 280, 70, 40));
 
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jLabel2.setText("Name");

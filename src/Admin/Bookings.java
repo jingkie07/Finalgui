@@ -19,24 +19,100 @@ public class Bookings extends javax.swing.JFrame {
      */
     public Bookings() {
         initComponents();
-        displayRentals();
+        tbl_rentals_admin.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+        @Override
+        public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            
+            // 1. DEFAULT STYLE: Itom ang agi sa tanan ug naay padding
+            c.setForeground(java.awt.Color.BLACK);
+            c.setFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 12));
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10));
+
+            try {
+                // 2. STATUS COLUMN RA ANG COLORAN (Index 6)
+                if (column == 6 && value != null) {
+                    String status = value.toString();
+                    if (status.equalsIgnoreCase("Approved")) {
+                        c.setForeground(new java.awt.Color(0, 102, 51)); // Green
+                        c.setFont(c.getFont().deriveFont(java.awt.Font.BOLD));
+                    } else if (status.equalsIgnoreCase("Cancelled")) {
+                        c.setForeground(new java.awt.Color(204, 0, 0)); // Red
+                    } else if (status.equalsIgnoreCase("Pending")) {
+                        c.setForeground(new java.awt.Color(204, 102, 0)); // Orange
+                        c.setFont(c.getFont().deriveFont(java.awt.Font.BOLD));
+                    }
+                }
+            } catch (Exception e) {
+                // Kon naay error, magpabiling black (gi-handle na sa step 1)
+            }
+
+            // 3. Selection Background (Kon gi-select ang row)
+            if (isSelected) {
+                c.setBackground(new java.awt.Color(235, 235, 235)); 
+                // Siguroha nga dili "manakod" ang color sa status sa ubang columns inig select
+                if (column != 6) c.setForeground(java.awt.Color.BLACK);
+            } else {
+                c.setBackground(java.awt.Color.WHITE);
+            }
+            
+            return c;
+        }
+    });
+
+    // Hover effects logic remains the same...
+    displayRentals();
         
     }
 public void displayRentals() {
     config cfg = new config();
-    // Gi-combine nato ang tulo ka tables (rentals, user, ug cars)
-    String sql = "SELECT r.r_id AS 'Booking ID', "
-               + "u.name AS 'Customer Name', "
-               + "c.car_name AS 'Car Model', "
-               + "r.start_date AS 'Start Date', "
-               + "r.end_date AS 'End Date', "
-               + "r.total_fee AS 'Total Fee', "
-               + "r.r_status AS 'Status', "
-               + "r.car_id " // KINI ANG IMPORTANTE
+    // Gidugangan og ORDER BY CASE sa tumoy
+    String sql = "SELECT r.r_id AS 'ID', u.name AS 'Customer', c.car_name AS 'Car', "
+               + "r.start_date AS 'Start', r.end_date AS 'End', r.total_fee AS 'Fee', "
+               + "r.r_status AS 'Status', r.car_id AS 'CarID' "
                + "FROM tbl_rentals r "
                + "LEFT JOIN tbl_user u ON r.u_id = u.u_id "
-               + "LEFT JOIN tbl_cars c ON r.car_id = c.car_id";
+               + "LEFT JOIN tbl_cars c ON r.car_id = c.car_id "
+               + "ORDER BY CASE "
+               + "  WHEN r.r_status = 'Pending' THEN 1 "
+               + "  WHEN r.r_status = 'Approved' THEN 2 "
+               + "  WHEN r.r_status = 'Cancelled' THEN 3 "
+               + "  ELSE 4 END ASC, r.r_id DESC"; // I-sort sab ang ID para ang pinaka-bag-o naa sa taas
+    
     cfg.displayData(sql, tbl_rentals_admin);
+    
+    if (tbl_rentals_admin.getColumnCount() > 7) {
+        tbl_rentals_admin.getColumnModel().getColumn(7).setMinWidth(0);
+        tbl_rentals_admin.getColumnModel().getColumn(7).setMaxWidth(0);
+        tbl_rentals_admin.getColumnModel().getColumn(7).setPreferredWidth(0);
+    }
+    tbl_rentals_admin.setRowHeight(30);
+}
+public void searchData() {
+    String searchTxt = jTextField1.getText();
+    config cfg = new config();
+    
+    String sql = "SELECT r.r_id AS 'ID', u.name AS 'Customer', c.car_name AS 'Car', "
+               + "r.start_date AS 'Start', r.end_date AS 'End', r.total_fee AS 'Fee', "
+               + "r.r_status AS 'Status', r.car_id AS 'CarID' "
+               + "FROM tbl_rentals r "
+               + "LEFT JOIN tbl_user u ON r.u_id = u.u_id "
+               + "LEFT JOIN tbl_cars c ON r.car_id = c.car_id "
+               + "WHERE u.name LIKE '%" + searchTxt + "%' "
+               + "OR c.car_name LIKE '%" + searchTxt + "%' "
+               + "OR r.r_status LIKE '%" + searchTxt + "%' "
+               + "ORDER BY CASE "
+               + "  WHEN r.r_status = 'Pending' THEN 1 "
+               + "  WHEN r.r_status = 'Approved' THEN 2 "
+               + "  WHEN r.r_status = 'Cancelled' THEN 3 "
+               + "  ELSE 4 END ASC";
+    
+    cfg.displayData(sql, tbl_rentals_admin);
+    
+    if (tbl_rentals_admin.getColumnCount() > 7) {
+        tbl_rentals_admin.getColumnModel().getColumn(7).setMinWidth(0);
+        tbl_rentals_admin.getColumnModel().getColumn(7).setMaxWidth(0);
+    }
 }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -91,7 +167,7 @@ public void displayRentals() {
         jLabel1.setText("BOOKINGS");
         jPanel3.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 30, -1, -1));
 
-        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 910, 100));
+        jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1020, 100));
 
         tbl_rentals_admin.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -101,9 +177,14 @@ public void displayRentals() {
 
             }
         ));
+        tbl_rentals_admin.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tbl_rentals_adminMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tbl_rentals_admin);
 
-        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 160, 570, 230));
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 160, 540, 230));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -155,7 +236,9 @@ public void displayRentals() {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 878, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -167,31 +250,29 @@ public void displayRentals() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
- // 1. Gamita ang saktong table name: tbl_rentals_admin
-    int row = tbl_rentals_admin.getSelectedRow(); 
+ int row = tbl_rentals_admin.getSelectedRow(); 
     if (row < 0) {
         JOptionPane.showMessageDialog(this, "Please select a booking to approve!");
         return; 
     }
 
-    config cfg = new config();
+    // Check sa Status: Dapat 'Pending' ra ang ma-approve
+    String currentStatus = tbl_rentals_admin.getValueAt(row, 6).toString();
+    if (!currentStatus.equalsIgnoreCase("Pending")) {
+        JOptionPane.showMessageDialog(this, "Only 'Pending' bookings can be approved. This booking is already " + currentStatus + ".");
+        return;
+    }
 
+    config cfg = new config();
     try {
-        // 2. Kuhaa ang IDs (Index 0 para sa Rental ID, Index 7 para sa Car ID)
         String r_id = tbl_rentals_admin.getValueAt(row, 0).toString();
         String c_id = tbl_rentals_admin.getValueAt(row, 7).toString();
 
-        // 3. Update Rental Status
-        String sqlRental = "UPDATE tbl_rentals SET r_status = 'Approved' WHERE r_id = '" + r_id + "'";
-        cfg.updateData(sqlRental);
+        cfg.updateData("UPDATE tbl_rentals SET r_status = 'Approved' WHERE r_id = '" + r_id + "'");
+        cfg.updateData("UPDATE tbl_cars SET status = 'Not Available' WHERE car_id = '" + c_id + "'");
 
-        // 4. Update Car Status (Himoong 'Rented' o 'Not Available')
-        String sqlCar = "UPDATE tbl_cars SET status = 'Not Available' WHERE car_id = '" + c_id + "'";
-        cfg.updateData(sqlCar);
-
-        JOptionPane.showMessageDialog(this, "Booking Approved! The car is now marked as Rented.");
-        
-        displayRentals(); // Refresh ang table
+        JOptionPane.showMessageDialog(this, "Booking Approved!");
+        displayRentals(); 
 
     } catch (Exception e) {
         JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
@@ -204,25 +285,32 @@ public void displayRentals() {
     
     if (rowIndex < 0) {
         JOptionPane.showMessageDialog(this, "Please select a booking first!");
-    } else {
-        int response = JOptionPane.showConfirmDialog(this, "Cancel this booking?", "Confirm", JOptionPane.YES_NO_OPTION);
+        return;
+    }
+
+    // Check sa Status: Dapat 'Pending' ra ang ma-cancel
+    String currentStatus = tbl_rentals_admin.getValueAt(rowIndex, 6).toString();
+    if (!currentStatus.equalsIgnoreCase("Pending")) {
+        JOptionPane.showMessageDialog(this, "You cannot cancel an '" + currentStatus + "' booking!");
+        return;
+    }
+
+    int response = JOptionPane.showConfirmDialog(this, "Are you sure you want to cancel this pending booking?", "Confirm Cancellation", JOptionPane.YES_NO_OPTION);
+    
+    if (response == JOptionPane.YES_OPTION) {
+        String id = tbl_rentals_admin.getValueAt(rowIndex, 0).toString();
+        config cfg = new config();
         
-        if (response == JOptionPane.YES_OPTION) {
-            String id = tbl_rentals_admin.getValueAt(rowIndex, 0).toString();
-            config cfg = new config();
-            
-            // 1. I-set ang Rental Status ngadto sa 'Cancelled'
-            cfg.executeSQL("UPDATE tbl_rentals SET r_status = 'Cancelled' WHERE r_id = '" + id + "'");
-            
-            // 2. KINI ANG IMPORTANTE: I-set ang sakyanan balik sa 'Available'
-            // Gigamitan ni og Subquery para makit-an kon unsa nga car_id ang gi-cancel
-            String sqlUpdateCar = "UPDATE tbl_cars SET status = 'Available' WHERE car_id = "
-                                + "(SELECT car_id FROM tbl_rentals WHERE r_id = '" + id + "')";
-            cfg.executeSQL(sqlUpdateCar);
-            
-            JOptionPane.showMessageDialog(this, "Booking Cancelled and Car is now Available again!");
-            displayRentals(); 
-        }
+        // I-cancel ang rental
+        cfg.executeSQL("UPDATE tbl_rentals SET r_status = 'Cancelled' WHERE r_id = '" + id + "'");
+        
+        // I-available balik ang car
+        String sqlUpdateCar = "UPDATE tbl_cars SET status = 'Available' WHERE car_id = "
+                            + "(SELECT car_id FROM tbl_rentals WHERE r_id = '" + id + "')";
+        cfg.executeSQL(sqlUpdateCar);
+        
+        JOptionPane.showMessageDialog(this, "Booking Cancelled successfully!");
+        displayRentals(); 
     }
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
@@ -250,33 +338,16 @@ public void displayRentals() {
     }//GEN-LAST:event_formWindowActivated
 
     private void jTextField1KeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextField1KeyReleased
-      String searchTxt = jTextField1.getText();
-    config cfg = new config();
-    
-    // SQL nga mokuha sa data base sa gi-type sa user (Name o Car Model)
-    String sql = "SELECT r.r_id AS 'Booking ID', "
-               + "u.name AS 'Customer Name', "
-               + "c.car_name AS 'Car Model', "
-               + "r.start_date AS 'Start Date', "
-               + "r.end_date AS 'End Date', "
-               + "r.total_fee AS 'Total Fee', "
-               + "r.r_status AS 'Status' "
-               + "FROM tbl_rentals r "
-               + "LEFT JOIN tbl_user u ON r.u_id = u.u_id "
-               + "LEFT JOIN tbl_cars c ON r.car_id = c.car_id "
-               + "WHERE u.name LIKE '%" + searchTxt + "%' "
-               + "OR c.car_name LIKE '%" + searchTxt + "%' "
-               + "OR r.r_status LIKE '%" + searchTxt + "%'";
-    
-    cfg.displayData(sql, tbl_rentals_admin);
-        // TODO add your handling code here:
+    searchData(); // Mo search samtang nag-type ka
     }//GEN-LAST:event_jTextField1KeyReleased
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-       jTextField1.setText(""); // I-clear ang text field
-    displayRentals();        // I-refresh ang tibuok table
-        // TODO add your handling code here:
+     searchData(); // Mao ra ni ang sulod, mo gana na na siya
     }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void tbl_rentals_adminMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbl_rentals_adminMouseClicked
+   
+    }//GEN-LAST:event_tbl_rentals_adminMouseClicked
 
     /**
      * @param args the command line arguments

@@ -31,11 +31,33 @@ config cfg = new config();
     public profileforuser() {
         initComponents();
         loadProfile();
-     
-   // Modernize Sidebar Buttons
-    styleButton(jButton1); // Edit Profile
-    styleButton(jButton5); // Home
-    
+   // --- BUTTON STYLING (Kani rang duha sa ubos ang usbon) ---
+    javax.swing.JButton[] actionButtons = {jButton1, jButton5};
+
+    for (javax.swing.JButton btn : actionButtons) {
+        btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btn.setFocusPainted(false);
+        // "Flat UI" look
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 15, 5, 15));
+        
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                if (btn == jButton5) { // Back Button (Red)
+                    btn.setBackground(new java.awt.Color(204, 0, 0));
+                } else { // Edit Profile Button (Orange)
+                    btn.setBackground(new java.awt.Color(255, 153, 51));
+                }
+                btn.setForeground(java.awt.Color.WHITE);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Mobalik sa original background color (255,204,153)
+                btn.setBackground(new java.awt.Color(255, 204, 153));
+                btn.setForeground(java.awt.Color.BLACK);
+            }
+        });
+    }
         
     }
 

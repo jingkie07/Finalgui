@@ -22,51 +22,132 @@ public class usermanagement extends javax.swing.JFrame {
      */
 public usermanagement() {
         initComponents();
+        
+// --- BUTTON STYLING START ---
+javax.swing.JButton[] actionButtons = {jButton1, jButton2, jButton3, jButton4, jButton5};
+
+for (javax.swing.JButton btn : actionButtons) {
+    // Standard properties para sa tanang buttons
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setFocusPainted(false);
+    btn.setBorderPainted(true);
+    
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            if (btn == jButton3) { 
+                // Pula para sa Delete (Warning color)
+                btn.setBackground(new java.awt.Color(204, 0, 0));
+            } else {
+                // Orange para sa Add, Update, Back, ug Search
+                btn.setBackground(new java.awt.Color(255, 153, 51));
+            }
+            btn.setForeground(java.awt.Color.WHITE);
+        }
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            if (btn == jButton3) {
+                // Balik sa original Red sa Delete
+                btn.setBackground(new java.awt.Color(255, 51, 0));
+            } else {
+                // Balik sa original Light Peach sa uban
+                btn.setBackground(new java.awt.Color(255, 204, 153));
+            }
+            btn.setForeground(java.awt.Color.BLACK);
+        }
+    });
         loadUsers();
 
      
        
     }
+}
   private void loadUsers() {
-    // Kani nga query mopakita lang sa mga users nga DILI 'Inactive'
+    // ORDER BY CASE: Admin = 1, Customer = 2. Dayon DESC sa ID para bag-o ang naa sa babaw.
     String sql = "SELECT name, email, u_id, phone, password, u_status, u_role "
-               + "FROM tbl_user WHERE u_status != 'Inactive'";
+               + "FROM tbl_user WHERE u_status != 'Inactive' "
+               + "ORDER BY CASE u_role WHEN 'Admin' THEN 1 WHEN 'Customer' THEN 2 ELSE 3 END ASC, u_id DESC";
     
     cfg.displayData(sql, jTable1);
-
-    // Hide the password column (Index 4)
-    if (jTable1.getColumnCount() > 4) {
-        jTable1.getColumnModel().getColumn(4).setMinWidth(0);
-        jTable1.getColumnModel().getColumn(4).setMaxWidth(0);
-        jTable1.getColumnModel().getColumn(4).setWidth(0);
-    }
+    setupTableDesign(); 
 }
 
 private void searchUser() {
     String keyword = txtSearch.getText().trim();
+    if (keyword.isEmpty()) { loadUsers(); return; }
 
-    if (keyword.isEmpty()) {
-        loadUsers();
-        return;
-    }
-
-    // Gidugangan og (u_status != 'Inactive') sa tumoy
     String sql = "SELECT name, email, u_id, phone, password, u_status, u_role "
                + "FROM tbl_user "
-               + "WHERE (name LIKE '%" + keyword + "%' "
-               + "OR email LIKE '%" + keyword + "%' "
-               + "OR phone LIKE '%" + keyword + "%' "
-               + "OR u_role LIKE '%" + keyword + "%') "
-               + "AND u_status != 'Inactive'";
+               + "WHERE (name LIKE '%" + keyword + "%' OR email LIKE '%" + keyword + "%') "
+               + "AND u_status != 'Inactive' "
+               + "ORDER BY CASE u_role WHEN 'Admin' THEN 1 WHEN 'Customer' THEN 2 ELSE 3 END ASC, u_id DESC";
 
     cfg.displayData(sql, jTable1);
-    
-    // Re-hide password column
+    setupTableDesign();
+}
+
+private void setupTableDesign() {
+    // 1. Hide Password Column (Index 4)
     if (jTable1.getColumnCount() > 4) {
         jTable1.getColumnModel().getColumn(4).setMinWidth(0);
         jTable1.getColumnModel().getColumn(4).setMaxWidth(0);
         jTable1.getColumnModel().getColumn(4).setWidth(0);
     }
+
+    // 2. Table Layout Settings
+    jTable1.setShowGrid(false);
+    jTable1.setIntercellSpacing(new java.awt.Dimension(0, 0));
+    jTable1.setRowHeight(35);
+    
+    // Header Styling
+    jTable1.getTableHeader().setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 12));
+    jTable1.getTableHeader().setBackground(new java.awt.Color(245, 245, 245));
+
+    // 3. COLORING LOGIC (Status ug Role ra ang naay color)
+    jTable1.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+        @Override
+        public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            
+            // Default: Itom ang agi sa tanan
+            c.setForeground(java.awt.Color.BLACK);
+            c.setFont(c.getFont().deriveFont(java.awt.Font.PLAIN));
+
+            // Kuhaon nato ang Role (Col 6) ug Status (Col 5)
+            String role = table.getValueAt(row, 6).toString();
+            String status = table.getValueAt(row, 5).toString();
+
+            // KINI PARA SA COLUMN SA STATUS (Index 5)
+            if (column == 5) {
+                if (status.equalsIgnoreCase("Active")) {
+                    c.setForeground(new java.awt.Color(0, 102, 204)); // Blue para Active
+                } else {
+                    c.setForeground(new java.awt.Color(204, 0, 0)); // Red para sa uban
+                }
+            }
+
+            // KINI PARA SA COLUMN SA ROLE (Index 6)
+            if (column == 6) {
+                if (role.equalsIgnoreCase("Admin")) {
+                    c.setForeground(new java.awt.Color(0, 102, 51)); // Dark Green
+                    c.setFont(c.getFont().deriveFont(java.awt.Font.BOLD)); // Bold ang Admin
+                } else {
+                    c.setForeground(new java.awt.Color(204, 102, 0)); // Orange para Customer
+                }
+            }
+
+            // Selection Background
+            if (isSelected) {
+                c.setBackground(new java.awt.Color(235, 235, 235)); 
+                // Inig select, paneguroon nga maklaro gihapon ang text
+                if (column != 5 && column != 6) c.setForeground(java.awt.Color.BLACK);
+            } else {
+                c.setBackground(java.awt.Color.WHITE);
+            }
+            
+            return c;
+        }
+    });
 }
 private void deleteUser() {
     // 1. I-check kon naay napili nga row sa table

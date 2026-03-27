@@ -24,7 +24,36 @@ String destination = "";
      */
     public editprofile() {
         initComponents();
-        loadData();
+       // --- BUTTON STYLING (Buttons ra gyud ang usbon) ---
+    javax.swing.JButton[] actionButtons = {btn_browse, btn_save, btn_back};
+
+    for (javax.swing.JButton btn : actionButtons) {
+        btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btn.setFocusPainted(false);
+        // Tangtangon ang border para limpyo tan-awon
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 15, 5, 15));
+        
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                if (btn == btn_back) { // Back (Red/Grayish)
+                    btn.setBackground(new java.awt.Color(204, 0, 0));
+                } else { // Browse & Save (Orange)
+                    btn.setBackground(new java.awt.Color(255, 153, 51));
+                }
+                btn.setForeground(java.awt.Color.WHITE);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Mobalik sa default color nga imong gi-set sa Design tab
+                btn.setBackground(new java.awt.Color(255, 204, 153));
+                btn.setForeground(java.awt.Color.BLACK);
+            }
+        });
+    }
+
+    // Load existing data
+    loadData();
     }
 private void loadData() {
         Session sess = Session.getInstance();
@@ -122,7 +151,7 @@ private void loadData() {
                 btn_browseActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_browse, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 330, -1, -1));
+        jPanel1.add(btn_browse, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 330, -1, 30));
 
         btn_save.setBackground(new java.awt.Color(255, 204, 153));
         btn_save.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -132,7 +161,7 @@ private void loadData() {
                 btn_saveActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_save, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 400, -1, -1));
+        jPanel1.add(btn_save, new org.netbeans.lib.awtextra.AbsoluteConstraints(451, 400, 80, 30));
 
         btn_back.setBackground(new java.awt.Color(255, 204, 153));
         btn_back.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -142,7 +171,7 @@ private void loadData() {
                 btn_backActionPerformed(evt);
             }
         });
-        jPanel1.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 400, -1, -1));
+        jPanel1.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 400, 80, 30));
 
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jLabel2.setText("Name");
@@ -244,6 +273,7 @@ private void loadData() {
     }//GEN-LAST:event_btn_saveActionPerformed
 
     private void btn_backActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_backActionPerformed
+       new Userdashboard().setVisible(true); // Open the edit profile JFrame
         this.dispose(); // Balik sa karaan nga window
 // TODO add your handling code here:
     }//GEN-LAST:event_btn_backActionPerformed

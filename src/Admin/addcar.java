@@ -17,6 +17,33 @@ public class addcar extends javax.swing.JFrame {
      */
     public addcar() {
         initComponents();
+        // Listahan sa mga buttons sa Add Car
+javax.swing.JButton[] addCarButtons = {jButton1, jButton2, jButton3};
+
+for (javax.swing.JButton btn : addCarButtons) {
+    btn.setFocusPainted(false);
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    
+    // Hover Effects
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            btn.setBackground(new java.awt.Color(255, 153, 51)); 
+        }
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            btn.setBackground(new java.awt.Color(255, 204, 153));
+        }
+    });
+}
+
+// I-style ang Image Label para naay Border (para makita ang frame sa picture)
+lbl_image.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204), 2));
+lbl_image.setText("No Image Selected");
+lbl_image.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+// Browse Button styling
+jButton1.setText("📂 Browse...");
     }
 
     /**
@@ -103,7 +130,7 @@ public class addcar extends javax.swing.JFrame {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 290, -1, -1));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(405, 290, 80, 40));
         jPanel3.add(lbl_image, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 30, 180, 220));
         jPanel3.add(txtPathStore, new org.netbeans.lib.awtextra.AbsoluteConstraints(830, 170, -1, -1));
 
@@ -122,7 +149,7 @@ public class addcar extends javax.swing.JFrame {
                 jButton3ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, -1, 30));
+        jPanel3.add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 290, 80, 40));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 

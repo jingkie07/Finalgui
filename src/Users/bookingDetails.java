@@ -18,7 +18,7 @@ import main.Login;
  * @author Jingkie
  */
 public class bookingDetails extends javax.swing.JFrame {
-private double dailyRate = 0;
+    private double dailyRate = 0;
  private int selectedCarId;
  config cfg = new config();
  // Kani nga mga variables magamit sa tibuok class
@@ -29,31 +29,60 @@ public bookingDetails(int id, String name, String price, String imgPath) {
     // 1. KINI GYUD DAPAT ANG PINAKA-UNA NGA LINE!
     initComponents(); 
 
-    // 2. I-check nato kon ang label ba o ang data ang null
-   try {
-            this.selectedCarId = id; // I-save ang ID para sa INSERT later
+    // --- BUTTON STYLING (Custom Hover Colors) ---
+javax.swing.JButton[] actionButtons = {jButton1, jButton2};
 
-            // I-set ang text sa labels kon naay data
-            if (name != null) {
-                lbl_car.setText(name);
+for (javax.swing.JButton btn : actionButtons) {
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setFocusPainted(false);
+    btn.setContentAreaFilled(true);
+    btn.setOpaque(true);
+    
+    // Default Color para sa duha
+    btn.setBackground(new java.awt.Color(255, 204, 153)); 
+    btn.setForeground(java.awt.Color.BLACK);
+
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            if (btn == jButton2) { 
+                // CANCEL BUTTON -> RED
+                btn.setBackground(new java.awt.Color(255, 51, 51)); 
+            } else { 
+                // CONFIRM BUTTON -> ORANGE (or Green if you prefer)
+                btn.setBackground(new java.awt.Color(255, 153, 51));
             }
-
-            if (price != null) {
-                lbl_start.setText(price);
-                // I-convert ang price string ngadto sa double para sa math
-                this.dailyRate = Double.parseDouble(price);
-            }
-
-            // I-load ang image gamit ang ResizeImage method
-            if (lbl_image != null && imgPath != null) {
-                lbl_image.setIcon(ResizeImage(imgPath));
-            }
-
-        } catch (Exception e) {
-            System.out.println("Constructor Error: " + e.getMessage());
+            btn.setForeground(java.awt.Color.WHITE);
         }
+
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            // Balik sa original background color
+            btn.setBackground(new java.awt.Color(255, 204, 153));
+            btn.setForeground(java.awt.Color.BLACK);
+        }
+    });
     }
 
+    // --- DATA LOADING ---
+    try {
+        this.selectedCarId = id; 
+        if (name != null) lbl_car.setText(name);
+        if (price != null) {
+            lbl_start.setText(price);
+            this.dailyRate = Double.parseDouble(price);
+        }
+        if (lbl_image != null && imgPath != null) {
+            lbl_image.setIcon(ResizeImage(imgPath));
+        }
+        
+        // Auto-fill sa Start Date
+        txt_start.setText(java.time.LocalDate.now().toString());
+        
+    } catch (Exception e) {
+        System.out.println("Constructor Error: " + e.getMessage());
+    }
+}
     /**
      * Creates new form mybookings
      */
@@ -211,7 +240,7 @@ private void computeTotal() {
 
         lbl_total.setBackground(new java.awt.Color(255, 204, 153));
         lbl_total.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
-        jPanel3.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 290, 270, 40));
+        jPanel3.add(lbl_total, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 290, 270, 40));
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -221,7 +250,7 @@ private void computeTotal() {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 400, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 400, -1, 30));
 
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -231,7 +260,7 @@ private void computeTotal() {
                 jButton2ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(750, 400, 100, -1));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(750, 400, 100, 30));
 
         jLabel2.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         jLabel2.setText("Car Name:");

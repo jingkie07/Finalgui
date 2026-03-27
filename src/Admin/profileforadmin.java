@@ -19,24 +19,44 @@ public class profileforadmin extends javax.swing.JFrame {
      */
     public profileforadmin() {
         initComponents();
+        // 1. Tawagon ang loadProfile para makita ang data inig abli
         loadProfile();
-        btn_back.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btn_editProfile.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-       // Mouse Hover Effects
-    addHoverEffect(btn_back);
-    addHoverEffect(btn_editProfile);
-    }
-    private void addHoverEffect(javax.swing.JButton btn) {
+
+   // --- NATURAL CURVED HOVER (Nimbus Fix) ---
+javax.swing.JButton[] actionButtons = {btn_back, btn_editProfile};
+
+for (javax.swing.JButton btn : actionButtons) {
     btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setFocusPainted(false);
+    
+    // KANI ANG SOLUSYON: I-false ang BorderPainted para mosunod sa natural shape
+    btn.setBorderPainted(false);
+    btn.setContentAreaFilled(true); 
+    btn.setOpaque(false); 
+
+    // Default background color
+    btn.setBackground(new java.awt.Color(255, 204, 153));
+
     btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
         public void mouseEntered(java.awt.event.MouseEvent evt) {
-            btn.setBackground(new java.awt.Color(255, 153, 51)); // Darker Orange
+            if (btn == btn_back) {
+                btn.setBackground(new java.awt.Color(204, 0, 0));
+            } else {
+                btn.setBackground(new java.awt.Color(255, 153, 51));
+            }
+            btn.setForeground(java.awt.Color.WHITE);
         }
+
+        @Override
         public void mouseExited(java.awt.event.MouseEvent evt) {
-            btn.setBackground(new java.awt.Color(255, 204, 153)); // Balik sa Peach
+            btn.setBackground(new java.awt.Color(255, 204, 153));
+            btn.setForeground(java.awt.Color.BLACK);
         }
     });
 }
+    }
+
 private void loadProfile() {
     main.Session sess = main.Session.getInstance();
     
@@ -97,7 +117,7 @@ private void updateLabelImage(String path) {
 
         jLabel1.setFont(new java.awt.Font("Times New Roman", 1, 36)); // NOI18N
         jLabel1.setText("ADMIN PROFILE");
-        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 30, -1, -1));
+        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 30, -1, -1));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 800, 100));
 
@@ -141,24 +161,24 @@ private void updateLabelImage(String path) {
         jPanel2.add(lbl_pic, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 10, 120, 120));
 
         btn_back.setBackground(new java.awt.Color(255, 204, 153));
-        btn_back.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btn_back.setFont(new java.awt.Font("Times New Roman", 1, 13)); // NOI18N
         btn_back.setText("Back");
         btn_back.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btn_backActionPerformed(evt);
             }
         });
-        jPanel2.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 350, 100, -1));
+        jPanel2.add(btn_back, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 350, 100, 40));
 
         btn_editProfile.setBackground(new java.awt.Color(255, 204, 153));
-        btn_editProfile.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btn_editProfile.setFont(new java.awt.Font("Times New Roman", 1, 13)); // NOI18N
         btn_editProfile.setText("Edit profile");
         btn_editProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btn_editProfileActionPerformed(evt);
             }
         });
-        jPanel2.add(btn_editProfile, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 350, -1, -1));
+        jPanel2.add(btn_editProfile, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 350, -1, 40));
 
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 100, 660, 420));
 

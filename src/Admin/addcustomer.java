@@ -19,6 +19,31 @@ config cfg = new config();
      */
     public addcustomer() {
         initComponents();
+        // Listahan sa components para sa interactive styling
+javax.swing.JComponent[] formControls = {jToggleButton1, jButton1, cbStatus, cbRole};
+
+for (javax.swing.JComponent control : formControls) {
+    control.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    
+    // Mouse Hover Effects para sa buttons
+    if (control instanceof javax.swing.AbstractButton) {
+        javax.swing.AbstractButton btn = (javax.swing.AbstractButton) control;
+        btn.setFocusPainted(false);
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                btn.setBackground(new java.awt.Color(255, 153, 51)); // Darker orange
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                btn.setBackground(new java.awt.Color(255, 204, 153)); // Default peach
+            }
+        });
+    }
+}
+
+// Emphasize ang Add Button isip Primary Action
+jToggleButton1.setToolTipText("Click to register this new user into the database");
     }
 
     /**
@@ -120,7 +145,7 @@ config cfg = new config();
                 jToggleButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jToggleButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 290, -1, -1));
+        jPanel3.add(jToggleButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(305, 290, 80, 40));
 
         cbStatus.setBackground(new java.awt.Color(255, 204, 153));
         cbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Approve", "Pending" }));
@@ -142,7 +167,7 @@ config cfg = new config();
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 290, -1, 30));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 290, 80, 40));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 

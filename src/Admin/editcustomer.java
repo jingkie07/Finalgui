@@ -20,6 +20,36 @@ config cfg = new config();
      */
     public editcustomer() {
         initComponents();
+        // Listahan sa mga buttons para sa Customer Form
+javax.swing.JButton[] formButtons = {jButton1, jButton2};
+
+for (javax.swing.JButton btn : formButtons) {
+    btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    btn.setFocusPainted(false);
+    
+    // Hover Effects logic
+    btn.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            btn.setBackground(new java.awt.Color(255, 153, 51)); // Mas itom nga orange
+            btn.setForeground(java.awt.Color.WHITE);
+        }
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            btn.setBackground(new java.awt.Color(255, 204, 153)); // Balik sa peach
+            btn.setForeground(java.awt.Color.BLACK);
+        }
+    });
+}
+
+// Textfield Focus Styling (Optional: para mas klaro asa dapit nag-type ang user)
+javax.swing.JTextField[] fields = {jTextField1, jTextField2, jTextField3};
+for (javax.swing.JTextField f : fields) {
+    f.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+        f.getBorder(), 
+        javax.swing.BorderFactory.createEmptyBorder(5, 5, 5, 5)
+    ));
+}
     }
 public editcustomer(int id, String name, String email, String phone,
                     String password, String status, String role) {
@@ -116,13 +146,13 @@ public editcustomer(int id, String name, String email, String phone,
 
         jButton1.setBackground(new java.awt.Color(255, 204, 153));
         jButton1.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
-        jButton1.setText("UPDATE");
+        jButton1.setText("Update");
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
-        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 310, -1, -1));
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 300, -1, 40));
 
         comboStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Available", "Pending" }));
         jPanel3.add(comboStatus, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 70, 170, 30));
@@ -133,7 +163,7 @@ public editcustomer(int id, String name, String email, String phone,
         jButton2.setBackground(new java.awt.Color(255, 204, 153));
         jButton2.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
         jButton2.setText("Back");
-        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 310, -1, 30));
+        jPanel3.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 300, 90, 40));
 
         jPanel1.add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 910, 360));
 
